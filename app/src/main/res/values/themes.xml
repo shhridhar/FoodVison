@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ══════════════════════════════════════════════════════════
+     FoodVision — Dark glassmorphic theme (Material 3 base).
+     Every activity now inherits this dark look automatically.
+     ══════════════════════════════════════════════════════════ -->
+<resources>
+
+    <style name="Base.Theme.FoodVison" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <!-- Window -->
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Surface -->
+        <item name="colorSurface">@color/card_background</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/green_light</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+
+        <!-- Primary accent (blue gradient) -->
+        <item name="colorPrimary">@color/green_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/green_light</item>
+        <item name="colorSecondary">@color/green_primary_dark</item>
+
+        <!-- Text defaults -->
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+
+        <!-- Plus Jakarta Sans everywhere -->
+        <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
+
+        <!-- Material TextInputLayout dark box styling -->
+        <item name="textInputStyle">@style/DS.TextInput</item>
+
+        <!-- Material Button styling -->
+        <item name="materialButtonStyle">@style/DS.Button</item>
+    </style>
+
+    <style name="Theme.FoodVison" parent="Base.Theme.FoodVison" />
+    <style name="Theme.FoodVison.NoActionBar" parent="Base.Theme.FoodVison" />
+
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark glassmorphic theme — does NOT replace the existing app theme.
+     Used only by DesignSystemActivity and future redesigned screens. -->
+<resources>
+
+    <style name="Theme.FoodVision.Dark" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Window background -->
+        <item name="android:windowBackground">@color/ds_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Surface -->
+        <item name="colorSurface">@color/ds_surface</item>
+        <item name="colorSurfaceVariant">@color/ds_surface_raised</item>
+
+        <!-- Primary accent -->
+        <item name="colorPrimary">@color/ds_accent_start</item>
+        <item name="colorOnPrimary">@color/ds_pill_selected_text</item>
+
+        <!-- Text defaults -->
+        <item name="android:textColorPrimary">@color/ds_text_primary</item>
+        <item name="android:textColorSecondary">@color/ds_text_secondary</item>
+
+        <!-- Plus Jakarta Sans as the default font for the whole theme -->
+        <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
+    </style>
+
+</resources>

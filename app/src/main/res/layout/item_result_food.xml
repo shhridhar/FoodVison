@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Result food item row — dark glassmorphic redesign.
+    IDs preserved: tv_food_name, btn_delete, tv_confidence,
+    et_grams, tv_calories, tv_protein, tv_carbs, tv_fat
+-->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    app:cardBackgroundColor="@color/ds_surface_raised"
+    app:strokeColor="@color/ds_border_light"
+    app:strokeWidth="1dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <!-- Row 1: food name + delete -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_food_name"
+                style="@style/DS.Text.CardTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="chicken curry" />
+
+            <!-- Delete button (red X icon) -->
+            <ImageButton
+                android:id="@+id/btn_delete"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Remove item"
+                android:src="@drawable/ic_delete_ds"
+                android:scaleType="centerInside" />
+        </LinearLayout>
+
+        <!-- Row 2: confidence -->
+        <TextView
+            android:id="@+id/tv_confidence"
+            style="@style/DS.Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Confidence: 82.3%"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Row 3: editable grams -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:layout_marginBottom="10dp">
+
+            <TextView
+                style="@style/DS.Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Serving: " />
+
+            <EditText
+                android:id="@+id/et_grams"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:inputType="numberDecimal"
+                android:text="250"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/ds_text_primary"
+                android:gravity="center"
+                android:padding="8dp"
+                android:background="@drawable/bg_input_dark" />
+
+            <TextView
+                style="@style/DS.Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" g" />
+        </LinearLayout>
+
+        <!-- Row 4: nutrients 2×2 grid -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_calories"
+                style="@style/DS.Text.Caption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Cal: 325 kcal"
+                android:textColor="@color/progress_calories" />
+
+            <TextView
+                android:id="@+id/tv_protein"
+                style="@style/DS.Text.Caption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Prot: 25.0 g"
+                android:textColor="@color/progress_protein" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="2dp">
+
+            <TextView
+                android:id="@+id/tv_carbs"
+                style="@style/DS.Text.Caption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Carbs: 17.5 g"
+                android:textColor="@color/progress_carbs" />
+
+            <TextView
+                android:id="@+id/tv_fat"
+                style="@style/DS.Text.Caption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Fat: 17.5 g"
+                android:textColor="@color/progress_fat" />
+        </LinearLayout>
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

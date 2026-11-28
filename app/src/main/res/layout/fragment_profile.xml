@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile fragment — dark glassmorphic redesign.
+     IDs preserved: tv_name, tv_email, tv_cal_target, tv_protein_target,
+     tv_carbs_target, tv_fat_target, btn_edit_targets, btn_logout -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="24dp"
+    android:clipToPadding="false"
+    android:paddingBottom="100dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <!-- Profile icon (tinted blue) -->
+        <ImageView
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:contentDescription="Profile"
+            android:src="@drawable/ic_profile"
+            app:tint="@color/ds_accent_start" />
+
+        <!-- User name -->
+        <TextView
+            android:id="@+id/tv_name"
+            style="@style/DS.Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Student User" />
+
+        <!-- User email -->
+        <TextView
+            android:id="@+id/tv_email"
+            style="@style/DS.Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:text="student@example.com" />
+
+        <!-- Daily targets glass card -->
+        <com.example.foodvison.designsystem.GlassPanel
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/DS.Text.SectionHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:text="Daily Targets" />
+
+                <TextView
+                    android:id="@+id/tv_cal_target"
+                    style="@style/DS.Text.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="Calories: 2000 kcal"
+                    android:textColor="@color/progress_calories" />
+
+                <TextView
+                    android:id="@+id/tv_protein_target"
+                    style="@style/DS.Text.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="Protein: 60 g"
+                    android:textColor="@color/progress_protein" />
+
+                <TextView
+                    android:id="@+id/tv_carbs_target"
+                    style="@style/DS.Text.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="Carbs: 250 g"
+                    android:textColor="@color/progress_carbs" />
+
+                <TextView
+                    android:id="@+id/tv_fat_target"
+                    style="@style/DS.Text.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Fat: 65 g"
+                    android:textColor="@color/progress_fat" />
+
+            </LinearLayout>
+        </com.example.foodvison.designsystem.GlassPanel>
+
+        <!-- Edit Targets (filled button) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_edit_targets"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/btn_edit_targets"
+            android:textSize="16sp" />
+
+        <!-- Logout (outlined danger button) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_logout"
+            style="@style/DS.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/btn_logout"
+            android:textColor="@color/progress_fat"
+            android:textSize="16sp"
+            app:strokeColor="@color/progress_fat" />
+
+    </LinearLayout>
+</ScrollView>

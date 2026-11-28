@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main screen — aurora background + fragment container + floating bottom nav.
+     IDs preserved: fragment_container
+     New: floating_nav (FloatingBottomNav replaces BottomNavigationView) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Aurora animated background (behind fragments) -->
+    <com.example.foodvison.designsystem.AuroraBackgroundView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Fragment container fills all space -->
+    <FrameLayout
+        android:id="@+id/fragment_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Floating bottom nav bar (over everything) -->
+    <com.example.foodvison.designsystem.FloatingBottomNav
+        android:id="@+id/floating_nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        app:ds_activeIndex="0" />
+
+</FrameLayout>

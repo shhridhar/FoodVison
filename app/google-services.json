@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "622591530670",
+    "project_id": "foodvison-4a7d5",
+    "storage_bucket": "foodvison-4a7d5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:622591530670:android:397b5c540f6a8178957f3f",
+        "android_client_info": {
+          "package_name": "com.example.foodvison"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjBJ3lBzKGUCJw-ZiYawvNNfCTnQaomcE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

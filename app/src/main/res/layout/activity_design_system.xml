@@ -1,0 +1,493 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DesignSystemActivity layout — showcases every component over
+    the aurora background.  Debug-only screen.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Aurora animated background (layer 0) -->
+    <com.example.foodvison.designsystem.AuroraBackgroundView
+        android:id="@+id/aurora"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Scrollable content (layer 1) -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="120dp"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- ═══ 1. Typography ═══════════════════════════════ -->
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="40dp"
+                android:text="TYPOGRAPHY"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <TextView
+                style="@style/DS.Text.Greeting"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Good Evening 👋" />
+
+            <TextView
+                style="@style/DS.Text.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Design System" />
+
+            <TextView
+                style="@style/DS.Text.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Section Header" />
+
+            <TextView
+                style="@style/DS.Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Body text — Plus Jakarta Sans Medium 14sp" />
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Caption / small text — 12sp muted" />
+
+            <TextView
+                style="@style/DS.Text.Link"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="See All →" />
+
+            <!-- ═══ 2. Search Bar ═══════════════════════════════ -->
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="SEARCH BAR"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_search_bar"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:drawableStart="@drawable/ic_search_ds"
+                    android:drawablePadding="8dp"
+                    android:text="Search food …" />
+            </FrameLayout>
+
+            <!-- ═══ 3. Glass Panel ══════════════════════════════ -->
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="GLASS PANEL"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <com.example.foodvison.designsystem.GlassPanel
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/DS.Text.SectionHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Frosted Glass" />
+
+                    <TextView
+                        style="@style/DS.Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Translucent gradient panel with 1px border and 24dp corners. No RenderEffect — text stays perfectly sharp." />
+                </LinearLayout>
+            </com.example.foodvison.designsystem.GlassPanel>
+
+            <!-- ═══ 4. Soft Cards ═══════════════════════════════ -->
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="SOFT CARDS"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <!-- Card with red accent bar + menu -->
+            <com.example.foodvison.designsystem.SoftCard
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="20dp"
+                app:ds_showAccentBar="true"
+                app:ds_accentBarColor="@color/ds_danger"
+                app:ds_showMenuIcon="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/DS.Text.CardTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Meal Analysis" />
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Red accent bar · 3 items detected" />
+
+                    <com.example.foodvison.designsystem.AvatarStack
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        app:ds_maxAvatars="4" />
+                </LinearLayout>
+            </com.example.foodvison.designsystem.SoftCard>
+
+            <View android:layout_width="1dp" android:layout_height="12dp" />
+
+            <!-- Card with green accent, no menu -->
+            <com.example.foodvison.designsystem.SoftCard
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="20dp"
+                app:ds_showAccentBar="true"
+                app:ds_accentBarColor="@color/ds_success"
+                app:ds_showMenuIcon="false">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/DS.Text.CardTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Daily Target Met" />
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Green accent bar · protein 100%" />
+                </LinearLayout>
+            </com.example.foodvison.designsystem.SoftCard>
+
+            <View android:layout_width="1dp" android:layout_height="12dp" />
+
+            <!-- Card with orange accent bar -->
+            <com.example.foodvison.designsystem.SoftCard
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="20dp"
+                app:ds_showAccentBar="true"
+                app:ds_accentBarColor="@color/ds_warning"
+                app:ds_showMenuIcon="true">
+
+                <TextView
+                    style="@style/DS.Text.CardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Warning · approaching calorie limit" />
+            </com.example.foodvison.designsystem.SoftCard>
+
+            <!-- ═══ 5. Status Colors ════════════════════════════ -->
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="STATUS COLORS"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="0dp" android:layout_height="32dp"
+                    android:layout_weight="1" android:layout_marginEnd="6dp"
+                    android:background="@color/ds_success" />
+                <View
+                    android:layout_width="0dp" android:layout_height="32dp"
+                    android:layout_weight="1" android:layout_marginEnd="6dp"
+                    android:background="@color/ds_warning" />
+                <View
+                    android:layout_width="0dp" android:layout_height="32dp"
+                    android:layout_weight="1" android:layout_marginEnd="6dp"
+                    android:background="@color/ds_danger" />
+                <View
+                    android:layout_width="0dp" android:layout_height="32dp"
+                    android:layout_weight="1"
+                    android:background="@color/ds_highlight" />
+            </LinearLayout>
+
+            <!-- ═══ 6. Week Selector ════════════════════════════ -->
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="WEEK SELECTOR (5 days)"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <com.example.foodvison.designsystem.WeekSelector
+                android:id="@+id/week_5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:ds_showWeekdays="true"
+                app:ds_selectedIndex="0" />
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="WEEK SELECTOR (7 days)"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <com.example.foodvison.designsystem.WeekSelector
+                android:id="@+id/week_7"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:ds_showWeekdays="false"
+                app:ds_selectedIndex="2" />
+
+            <!-- ═══ 7. Avatar Stack ═════════════════════════════ -->
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="AVATAR STACK"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <com.example.foodvison.designsystem.AvatarStack
+                    android:id="@+id/avatar_stack_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="5 avatars" />
+
+                <View android:layout_width="32dp" android:layout_height="1dp" />
+
+                <com.example.foodvison.designsystem.AvatarStack
+                    android:id="@+id/avatar_stack_8"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="8 (overflow)" />
+            </LinearLayout>
+
+            <!-- ═══ 8. GlowFab ══════════════════════════════════ -->
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="GLOW FAB"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <com.example.foodvison.designsystem.GlowFab
+                android:id="@+id/demo_fab"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal" />
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_gravity="center_horizontal"
+                android:text="Tap for press animation" />
+
+            <!-- ═══ 9. Glass Bottom Sheet ═══════════════════════ -->
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="GLASS BOTTOM SHEET"
+                android:letterSpacing="0.15" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/ds_border_light" />
+
+            <com.example.foodvison.designsystem.GlassBottomSheet
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="8dp">
+
+                    <TextView
+                        style="@style/DS.Text.SectionHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Meal Details" />
+
+                    <TextView
+                        style="@style/DS.Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Curved top edge with a small chevron handle.\nThis is a visual container — wrap it with BottomSheetBehavior for real drag-to-dismiss." />
+                </LinearLayout>
+            </com.example.foodvison.designsystem.GlassBottomSheet>
+
+            <!-- Spacer at bottom -->
+            <View
+                android:layout_width="1dp"
+                android:layout_height="40dp" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ═══ 10. Floating Bottom Nav (layer 2, over everything) ═══ -->
+
+    <com.example.foodvison.designsystem.FloatingBottomNav
+        android:id="@+id/bottom_nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        app:ds_activeIndex="0"
+        app:ds_showNotificationDot="true" />
+
+</FrameLayout>

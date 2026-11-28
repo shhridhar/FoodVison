@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Result screen — dark glassmorphic redesign.
+    IDs preserved: toolbar, rv_items, tv_empty, layout_bottom,
+    tv_total_calories, tv_total_protein, tv_total_carbs,
+    tv_total_fat, btn_save_meal
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
+
+    <!-- Dark toolbar -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/ds_surface"
+        app:title="@string/result_title"
+        app:titleTextColor="@color/ds_text_primary"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:navigationIconTint="@color/ds_text_primary" />
+
+    <!-- Food items list -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_items"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="12dp"
+        android:clipToPadding="false" />
+
+    <!-- Empty state -->
+    <TextView
+        android:id="@+id/tv_empty"
+        style="@style/DS.Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="All items removed.\nGo back and analyze again."
+        android:textColor="@color/ds_text_secondary"
+        android:visibility="gone" />
+
+    <!-- Bottom section: totals glass panel + save -->
+    <LinearLayout
+        android:id="@+id/layout_bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:background="@color/ds_surface">
+
+        <!-- Totals glass card -->
+        <com.example.foodvison.designsystem.GlassPanel
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    style="@style/DS.Text.CardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="Meal Totals" />
+
+                <!-- Row 1: Calories + Protein -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_total_calories"
+                        style="@style/DS.Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Cal: 0 kcal"
+                        android:textColor="@color/progress_calories"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_total_protein"
+                        style="@style/DS.Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Prot: 0 g"
+                        android:textColor="@color/progress_protein" />
+                </LinearLayout>
+
+                <!-- Row 2: Carbs + Fat -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="2dp">
+
+                    <TextView
+                        android:id="@+id/tv_total_carbs"
+                        style="@style/DS.Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Carbs: 0 g"
+                        android:textColor="@color/progress_carbs" />
+
+                    <TextView
+                        android:id="@+id/tv_total_fat"
+                        style="@style/DS.Text.Body"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Fat: 0 g"
+                        android:textColor="@color/progress_fat" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </com.example.foodvison.designsystem.GlassPanel>
+
+        <!-- Save button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_save_meal"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="@string/btn_save_meal"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+
+</LinearLayout>

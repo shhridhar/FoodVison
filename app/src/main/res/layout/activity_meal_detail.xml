@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Meal Detail screen — dark glassmorphic redesign.
+     IDs preserved: toolbar, tv_food_name, tv_timestamp,
+     tv_grams, tv_calories, tv_protein, tv_carbs, tv_fat -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
+
+    <!-- Dark toolbar -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/ds_surface"
+        app:title="@string/meal_detail_title"
+        app:titleTextColor="@color/ds_text_primary"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:navigationIconTint="@color/ds_text_primary" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <!-- Food name -->
+            <TextView
+                android:id="@+id/tv_food_name"
+                style="@style/DS.Text.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Food Name" />
+
+            <!-- Timestamp -->
+            <TextView
+                android:id="@+id/tv_timestamp"
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                android:text="Today, 12:30 PM" />
+
+            <!-- Nutrition glass card -->
+            <com.example.foodvison.designsystem.GlassPanel
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        style="@style/DS.Text.SectionHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:text="Nutrition Information" />
+
+                    <TextView
+                        android:id="@+id/tv_grams"
+                        style="@style/DS.Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:text="Serving: 200 g" />
+
+                    <TextView
+                        android:id="@+id/tv_calories"
+                        style="@style/DS.Text.SectionHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="Calories: 325 kcal"
+                        android:textColor="@color/progress_calories" />
+
+                    <TextView
+                        android:id="@+id/tv_protein"
+                        style="@style/DS.Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="Protein: 25.0 g"
+                        android:textColor="@color/progress_protein" />
+
+                    <TextView
+                        android:id="@+id/tv_carbs"
+                        style="@style/DS.Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="Carbs: 17.5 g"
+                        android:textColor="@color/progress_carbs" />
+
+                    <TextView
+                        android:id="@+id/tv_fat"
+                        style="@style/DS.Text.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Fat: 17.5 g"
+                        android:textColor="@color/progress_fat" />
+
+                </LinearLayout>
+            </com.example.foodvison.designsystem.GlassPanel>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

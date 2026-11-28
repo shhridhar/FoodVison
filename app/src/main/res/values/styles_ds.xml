@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text styles and component styles for the design system.
+     All use the bundled Plus Jakarta Sans font. -->
+<resources>
+
+    <!-- ══════ Text styles ══════ -->
+
+    <!-- Root style — Android dot notation means DS.Text inherits DS -->
+    <style name="DS" />
+
+    <!-- Base text style — all DS.Text.* styles inherit from this -->
+    <style name="DS.Text">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+    </style>
+
+    <!-- Muted greeting line above the larger title -->
+    <style name="DS.Text.Greeting">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ds_text_secondary</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <!-- Large screen / section title -->
+    <style name="DS.Text.Title">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+    </style>
+
+    <!-- Section header ("Project", "Progress") -->
+    <style name="DS.Text.SectionHeader">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+    </style>
+
+    <!-- Body / paragraph -->
+    <style name="DS.Text.Body">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+    </style>
+
+    <!-- Small / caption text -->
+    <style name="DS.Text.Caption">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/ds_text_secondary</item>
+    </style>
+
+    <!-- Card title -->
+    <style name="DS.Text.CardTitle">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+    </style>
+
+    <!-- Accent link / "See All" -->
+    <style name="DS.Text.Link">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ds_accent_start</item>
+    </style>
+
+    <!-- Day pill day label (MON, TUE) -->
+    <style name="DS.Text.PillLabel">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/ds_pill_text</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <!-- Day pill number -->
+    <style name="DS.Text.PillNumber">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+    </style>
+
+    <!-- ══════ Material component overrides ══════ -->
+
+    <!-- Dark-themed TextInputLayout (OutlinedBox variant) -->
+    <style name="DS.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/ds_surface_raised</item>
+        <item name="boxStrokeColor">@color/ds_border_light</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="hintTextColor">@color/ds_accent_start</item>
+        <item name="android:textColorHint">@color/ds_text_secondary</item>
+    </style>
+
+    <!-- Blue accent filled button with rounded corners -->
+    <style name="DS.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/ds_accent_start</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
+    </style>
+
+    <!-- Outlined variant (for Logout, Gallery etc.) -->
+    <style name="DS.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">14dp</item>
+        <item name="strokeColor">@color/ds_accent_start</item>
+        <item name="android:textColor">@color/ds_accent_start</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
+    </style>
+
+    <!-- Tonal variant (secondary button) -->
+    <style name="DS.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="cornerRadius">14dp</item>
+        <item name="backgroundTint">@color/ds_surface_raised</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
+    </style>
+
+</resources>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single onboarding page: glass panel with illustration, headline, body -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Top spacer -->
+    <View
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="0.3" />
+
+    <!-- Glass panel holding the abstract illustration -->
+    <com.example.foodvison.designsystem.GlassPanel
+        android:tag="glass_panel"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:padding="20dp">
+
+        <ImageView
+            android:id="@+id/iv_illustration"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Illustration"
+            android:scaleType="centerInside" />
+
+    </com.example.foodvison.designsystem.GlassPanel>
+
+    <!-- Spacer -->
+    <View
+        android:layout_width="1dp"
+        android:layout_height="32dp" />
+
+    <!-- Headline -->
+    <TextView
+        android:id="@+id/tv_headline"
+        style="@style/DS.Text.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textSize="24sp" />
+
+    <!-- Body text -->
+    <TextView
+        android:id="@+id/tv_body"
+        style="@style/DS.Text.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:maxWidth="280dp"
+        android:textColor="@color/ds_text_secondary" />
+
+    <!-- Bottom spacer -->
+    <View
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="0.5" />
+
+</LinearLayout>

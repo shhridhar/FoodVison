@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    file_paths.xml — tells FileProvider which directories it can share.
+    We allow the external pictures directory so the camera can write photos there.
+-->
+<paths>
+    <external-files-path
+        name="food_photos"
+        path="Pictures/" />
+</paths>

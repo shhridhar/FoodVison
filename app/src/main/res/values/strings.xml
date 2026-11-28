@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name">FoodVision</string>
+
+    <!-- Login -->
+    <string name="login_title">FoodVision</string>
+    <string name="login_subtitle">AI-Based Diet Monitoring</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="link_register">Don\'t have an account? Register</string>
+
+    <!-- Register -->
+    <string name="register_title">Create Account</string>
+    <string name="hint_name">Full Name</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="btn_register">Register</string>
+    <string name="link_login">Already have an account? Login</string>
+
+    <!-- Set Targets -->
+    <string name="targets_title">Set Your Daily Targets</string>
+    <string name="hint_calories">Calories (kcal)</string>
+    <string name="hint_protein">Protein (g)</string>
+    <string name="hint_carbs">Carbs (g)</string>
+    <string name="hint_fat">Fat (g)</string>
+    <string name="btn_save_targets">Save Targets</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Today\'s Summary</string>
+    <string name="label_calories">Calories</string>
+    <string name="label_protein">Protein</string>
+    <string name="label_carbs">Carbs</string>
+    <string name="label_fat">Fat</string>
+
+    <!-- Capture -->
+    <string name="capture_title">Capture Meal</string>
+    <string name="btn_take_photo">Camera</string>
+    <string name="btn_gallery">Gallery</string>
+    <string name="btn_analyze">Analyze Food</string>
+
+    <!-- Result -->
+    <string name="result_title">Analysis Result</string>
+    <string name="btn_save_meal">Save Meal</string>
+
+    <!-- Meal Detail -->
+    <string name="meal_detail_title">Meal Details</string>
+
+    <!-- Profile -->
+    <string name="btn_edit_targets">Edit Targets</string>
+    <string name="btn_logout">Logout</string>
+
+    <!-- General -->
+    <string name="no_meals_yet">No meals recorded yet.</string>
+    <string name="photo_placeholder">No photo taken yet</string>
+</resources>

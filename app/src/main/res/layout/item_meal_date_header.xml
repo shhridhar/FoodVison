@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Date header row for the grouped History list.
+     Displays "Today", "Yesterday", or "17 Nov 2026". -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tv_date_header"
+    style="@style/DS.Text.SectionHeader"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="4dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="8dp"
+    android:text="Today"
+    android:textColor="@color/ds_accent_start" />

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Blue gradient button at 60% alpha (loading/disabled state) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:startColor="#994F8BFF"
+        android:endColor="#992F5BFF"
+        android:type="linear" />
+    <corners android:radius="28dp" />
+</shape>

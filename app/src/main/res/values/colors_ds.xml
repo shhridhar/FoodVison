@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ══════════════════════════════════════════════════════════
+     FoodVision Dark Design System — Color Tokens
+     ══════════════════════════════════════════════════════════ -->
+<resources>
+
+    <!-- Background palette -->
+    <color name="ds_bg">#FF0D0F14</color>
+    <color name="ds_surface">#FF171A21</color>
+    <color name="ds_surface_raised">#FF1E222B</color>
+    <color name="ds_border_light">#0FFFFFFF</color>          <!-- rgba(255,255,255,0.06) -->
+
+    <!-- Text -->
+    <color name="ds_text_primary">#FFF1F3F7</color>
+    <color name="ds_text_secondary">#FF6F7683</color>
+
+    <!-- Accent gradient endpoints + soft blue glow -->
+    <color name="ds_accent_start">#FF4F8BFF</color>
+    <color name="ds_accent_end">#FF2F5BFF</color>
+    <color name="ds_accent_glow">#334F8BFF</color>           <!-- ~20 % opacity -->
+
+    <!-- Status -->
+    <color name="ds_success">#FF3ED16B</color>
+    <color name="ds_warning">#FFFF9A2E</color>
+    <color name="ds_danger">#FFFF3B5C</color>
+    <color name="ds_highlight">#FFFFC83D</color>
+
+    <!-- Aurora glow blobs (low opacity for the radial gradients) -->
+    <color name="ds_aurora_blue">#1A4F8BFF</color>
+    <color name="ds_aurora_violet">#1A9B59FF</color>
+    <color name="ds_aurora_red">#1AFF3B5C</color>
+    <color name="ds_aurora_teal">#1A3EDBB5</color>
+
+    <!-- Glass panel -->
+    <color name="ds_glass_surface">#CC171A21</color>         <!-- ~80 % opacity -->
+    <color name="ds_glass_border_top">#14FFFFFF</color>       <!-- ~8 % white -->
+
+    <!-- Soft card -->
+    <color name="ds_card_gradient_start">#FF1E222B</color>
+    <color name="ds_card_gradient_end">#FF171A21</color>
+    <color name="ds_card_border">#0FFFFFFF</color>
+
+    <!-- Bottom nav -->
+    <color name="ds_nav_bg">#E6171A21</color>                <!-- ~90 % opacity -->
+    <color name="ds_nav_icon_active">#FFF1F3F7</color>
+    <color name="ds_nav_icon_inactive">#FF6F7683</color>
+    <color name="ds_notification_dot">#FFFF9A2E</color>
+
+    <!-- Day pill -->
+    <color name="ds_pill_bg">#FF1E222B</color>
+    <color name="ds_pill_text">#FF6F7683</color>
+    <color name="ds_pill_selected_text">#FFFFFFFF</color>
+
+</resources>

@@ -1,0 +1,13 @@
+# Flask & web
+flask>=3.0
+
+# Image handling
+Pillow>=10.0
+
+# ML model & inference
+torch>=2.0
+torchvision>=0.15
+transformers>=4.35
+
+# CSV / data handling
+pandas>=2.0

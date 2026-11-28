@@ -1,0 +1,9 @@
+# ML Training Pipeline — Dependencies
+# Install with:  pip install -r requirements.txt
+
+tensorflow>=2.13.0        # Deep learning framework (includes Keras)
+tensorflow_datasets>=4.9  # Easy download of Food-101 dataset
+scikit-learn>=1.3         # Classification report + confusion matrix
+matplotlib>=3.7           # Plotting confusion matrix
+numpy>=1.24               # Array operations (pulled by TF, listed for clarity)
+Pillow>=9.0               # Image loading for custom Indian-food images

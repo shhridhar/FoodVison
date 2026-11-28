@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Custom-view attributes for the design system -->
+<resources>
+
+    <declare-styleable name="SoftCard">
+        <attr name="ds_accentBarColor" format="color" />
+        <attr name="ds_showAccentBar" format="boolean" />
+        <attr name="ds_showMenuIcon" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="DayPill">
+        <attr name="ds_dayLabel" format="string" />
+        <attr name="ds_dayNumber" format="integer" />
+        <attr name="ds_pillSelected" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="WeekSelector">
+        <attr name="ds_showWeekdays" format="boolean" />
+        <attr name="ds_selectedIndex" format="integer" />
+    </declare-styleable>
+
+    <declare-styleable name="GlowFab">
+        <attr name="ds_fabIcon" format="reference" />
+    </declare-styleable>
+
+    <declare-styleable name="FloatingBottomNav">
+        <attr name="ds_activeIndex" format="integer" />
+        <attr name="ds_showNotificationDot" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="GlassPanel">
+        <attr name="ds_blurRadius" format="float" />
+    </declare-styleable>
+
+    <declare-styleable name="AvatarStack">
+        <attr name="ds_avatarSize" format="dimension" />
+        <attr name="ds_overlapOffset" format="dimension" />
+        <attr name="ds_maxAvatars" format="integer" />
+    </declare-styleable>
+
+</resources>

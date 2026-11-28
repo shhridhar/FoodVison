@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Corner radii -->
+    <dimen name="ds_corner_card">24dp</dimen>
+    <dimen name="ds_corner_pill">20dp</dimen>
+    <dimen name="ds_corner_search">28dp</dimen>
+    <dimen name="ds_corner_nav">28dp</dimen>
+    <dimen name="ds_corner_sheet">24dp</dimen>
+
+    <!-- Border -->
+    <dimen name="ds_border_width">1dp</dimen>
+    <dimen name="ds_accent_bar_width">4dp</dimen>
+
+    <!-- Bottom nav -->
+    <dimen name="ds_nav_height">64dp</dimen>
+    <dimen name="ds_nav_margin_h">16dp</dimen>
+    <dimen name="ds_nav_margin_b">16dp</dimen>
+
+    <!-- FAB -->
+    <dimen name="ds_fab_size">56dp</dimen>
+    <dimen name="ds_fab_glow_extra">10dp</dimen>
+
+    <!-- Day pill -->
+    <dimen name="ds_pill_width">56dp</dimen>
+    <dimen name="ds_pill_height">80dp</dimen>
+    <dimen name="ds_pill_spacing">8dp</dimen>
+
+    <!-- Avatar stack -->
+    <dimen name="ds_avatar_size">36dp</dimen>
+    <dimen name="ds_avatar_overlap">12dp</dimen>
+    <dimen name="ds_avatar_border">2dp</dimen>
+
+    <!-- Bottom sheet handle -->
+    <dimen name="ds_handle_width">40dp</dimen>
+    <dimen name="ds_handle_height">4dp</dimen>
+
+</resources>

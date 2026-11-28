@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Single meal row for History / Dashboard RecyclerView.
+    Dark surface card with 1px border and rounded corners.
+    IDs preserved: tv_food_name, tv_timestamp, tv_calories
+-->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    app:cardBackgroundColor="@color/ds_surface_raised"
+    app:strokeColor="@color/ds_border_light"
+    app:strokeWidth="1dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <!-- Left: food name + timestamp -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_food_name"
+                style="@style/DS.Text.CardTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Food Name" />
+
+            <TextView
+                android:id="@+id/tv_timestamp"
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="12:30 PM" />
+        </LinearLayout>
+
+        <!-- Right: calories badge -->
+        <TextView
+            android:id="@+id/tv_calories"
+            style="@style/DS.Text.CardTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="325 kcal"
+            android:textColor="@color/progress_calories" />
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
