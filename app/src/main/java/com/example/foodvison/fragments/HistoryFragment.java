@@ -1,6 +1,5 @@
 package com.example.foodvison.fragments;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -11,17 +10,23 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.foodvison.R;
-import com.example.foodvison.activities.MealDetailActivity;
-import com.example.foodvison.adapters.HistoryAdapter;
-import com.example.foodvison.adapters.HistoryAdapter.HistoryItem;
+import com.example.foodvison.activities.MainActivity;
+import com.example.foodvison.adapters.TimelineAdapter;
+import com.example.foodvison.adapters.TimelineAdapter.TimelineEntry;
+import com.example.foodvison.designsystem.WeekSelector;
 import com.example.foodvison.models.Meal;
+import com.example.foodvison.utils.MealParseHelper;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -29,52 +34,58 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * HistoryFragment.java — second tab: list of past meals grouped by date.
+ * HistoryFragment — Day View vertical timeline screen.
  *
- * Queries the Firestore subcollection users/{uid}/meals, ordered by
- * timestamp descending (newest first).  Meals are grouped under date
- * headers ("Today", "Yesterday", "17 Nov 2026", etc.).
- *
- * Tapping a meal opens MealDetailActivity with all the details.
- * Shows an "empty state" message when there are no meals yet.
+ * Shows a glass header (back, settings, full date, WeekSelector with totals),
+ * chronological meal SoftCards on a vertical time rail, a blue "current time"
+ * pill line for today, tap-to-open details, and swipe-to-delete with Undo.
  */
 public class HistoryFragment extends Fragment {
 
     private static final String TAG = "HistoryFragment";
 
     private RecyclerView    recyclerView;
-    private TextView        tvEmpty;
-    private HistoryAdapter  adapter;
-    private List<HistoryItem> displayList;   // mixed headers + meals
+    private View            tvEmpty;
+    private TextView        tvFullDate;
+    private WeekSelector    weekSelector;
+    private TimelineAdapter adapter;
 
-    // Firebase (nullable if not configured)
+    private final List<TimelineEntry> entries = new ArrayList<>();
+    private final Map<String, List<Meal>> weekMeals = new HashMap<>();
+    private int selectedDayIndex = -1;
+
     private FirebaseAuth      auth;
     private FirebaseFirestore db;
 
-    // Date formatters for grouping
-    private final SimpleDateFormat dateKeyFmt =
-            new SimpleDateFormat("yyyyMMdd", Locale.getDefault());
-    private final SimpleDateFormat dateDisplayFmt =
-            new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
+    private final SimpleDateFormat keyFmt =
+            new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+    private final SimpleDateFormat fullDateFmt =
+            new SimpleDateFormat("EEEE, MMM d", Locale.getDefault());
+    private final SimpleDateFormat nowFmt =
+            new SimpleDateFormat("h:mm a", Locale.getDefault());
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_history,
-                                     container, false);
+        View view = inflater.inflate(R.layout.fragment_history, container, false);
 
-        // ── Firebase instances (with try-catch safety) ──────────
         try {
             auth = FirebaseAuth.getInstance();
             db   = FirebaseFirestore.getInstance();
@@ -84,212 +95,327 @@ public class HistoryFragment extends Fragment {
             db   = null;
         }
 
-        // ── Bind views ──────────────────────────────────────────
         recyclerView = view.findViewById(R.id.rv_meals);
         tvEmpty      = view.findViewById(R.id.tv_empty);
+        tvFullDate   = view.findViewById(R.id.tv_full_date);
+        weekSelector = view.findViewById(R.id.week_selector);
 
-        // ── Set up RecyclerView with the grouped adapter ────────
-        displayList = new ArrayList<>();
-        adapter = new HistoryAdapter(displayList,
-                new HistoryAdapter.OnMealClickListener() {
+        // Header buttons
+        view.findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onMealClick(Meal meal) {
-                // Open MealDetailActivity with this meal's data
-                Intent intent = new Intent(getActivity(),
-                        MealDetailActivity.class);
-                intent.putExtra("food_name", meal.getFoodName());
-                intent.putExtra("grams",     meal.getGrams());
-                intent.putExtra("calories",  meal.getCalories());
-                intent.putExtra("protein",   meal.getProtein());
-                intent.putExtra("carbs",     meal.getCarbs());
-                intent.putExtra("fat",       meal.getFat());
-                intent.putExtra("timestamp", meal.getTimestamp() != null
-                        ? meal.getTimestamp().getTime() : 0L);
-                startActivity(intent);
+            public void onClick(View v) {
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).openTab(0);
+                }
             }
         });
 
-        recyclerView.setLayoutManager(
-                new LinearLayoutManager(getActivity()));
+        view.findViewById(R.id.btn_settings).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).openTab(3);
+                }
+            }
+        });
+
+        if (savedInstanceState != null) {
+            selectedDayIndex = savedInstanceState.getInt("selected_day", -1);
+        }
+
+        // WeekSelector
+        if (selectedDayIndex >= 0 && selectedDayIndex < weekSelector.getDayCount()) {
+            weekSelector.setSelectedIndex(selectedDayIndex);
+        } else {
+            selectedDayIndex = weekSelector.selectToday();
+        }
+        updateFullDateHeader();
+        weekSelector.setOnDaySelectedListener(new WeekSelector.OnDaySelectedListener() {
+            @Override
+            public void onDaySelected(int index, String label, int dayNumber) {
+                selectedDayIndex = index;
+                updateFullDateHeader();
+                renderSelectedDayTimeline();
+            }
+        });
+
+        // Timeline RecyclerView
+        adapter = new TimelineAdapter(entries, new TimelineAdapter.OnMealClickListener() {
+            @Override
+            public void onMealClick(Meal meal) {
+                if (getActivity() != null) {
+                    startActivity(MealParseHelper.buildDetailIntent(getActivity(), meal));
+                }
+            }
+        });
+        recyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
         recyclerView.setAdapter(adapter);
 
+        attachSwipeToDelete();
         return view;
     }
 
-    /**
-     * Called every time the fragment becomes visible.
-     * Re-queries Firestore to pick up newly saved meals.
-     */
     @Override
     public void onResume() {
         super.onResume();
-        loadMeals();
+        loadWeekMeals();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("selected_day", selectedDayIndex);
+    }
+
+    private void updateFullDateHeader() {
+        Calendar cal = weekSelector.getWeekStartCalendar();
+        cal.add(Calendar.DAY_OF_MONTH, Math.max(0, selectedDayIndex));
+        tvFullDate.setText(fullDateFmt.format(cal.getTime()));
     }
 
     // ────────────────────────────────────────────────────────────
-    //  Data loading
+    //  Firestore Week Query (existing schema & collections)
     // ────────────────────────────────────────────────────────────
 
-    /**
-     * Queries the meals subcollection for the current user,
-     * ordered by timestamp descending, groups them by date,
-     * and refreshes the list.
-     */
-    private void loadMeals() {
-        // If Firebase not configured, show empty state
-        if (auth == null || db == null) {
-            tvEmpty.setVisibility(View.VISIBLE);
-            recyclerView.setVisibility(View.GONE);
+    private void loadWeekMeals() {
+        if (auth == null || db == null || auth.getCurrentUser() == null) {
+            renderSelectedDayTimeline();
             return;
         }
 
-        FirebaseUser user = auth.getCurrentUser();
-        if (user == null) {
-            tvEmpty.setVisibility(View.VISIBLE);
-            recyclerView.setVisibility(View.GONE);
-            return;
-        }
+        String uid = auth.getCurrentUser().getUid();
 
-        String uid = user.getUid();
+        Calendar startCal = weekSelector.getWeekStartCalendar();
+        Date startOfWeek = startCal.getTime();
+        startCal.add(Calendar.DAY_OF_MONTH, weekSelector.getDayCount());
+        Date endOfWeek = startCal.getTime();
 
         db.collection("users").document(uid).collection("meals")
-            .orderBy("timestamp", Query.Direction.DESCENDING)
+            .whereGreaterThanOrEqualTo("timestamp", startOfWeek)
+            .whereLessThan("timestamp", endOfWeek)
+            .orderBy("timestamp", Query.Direction.ASCENDING)
             .get()
             .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
                 @Override
                 public void onSuccess(QuerySnapshot snapshots) {
-                    // Build a flat list of Meal objects first
-                    List<Meal> allMeals = new ArrayList<>();
+                    if (!isAdded()) return;
+                    weekMeals.clear();
 
                     for (QueryDocumentSnapshot doc : snapshots) {
-                        Meal meal = parseMealDoc(doc);
-                        allMeals.add(meal);
+                        Meal meal = MealParseHelper.parseMealDocument(doc);
+                        Date ts = meal.getTimestamp() != null ? meal.getTimestamp() : new Date();
+                        String dayKey = keyFmt.format(ts);
+
+                        List<Meal> dayList = weekMeals.get(dayKey);
+                        if (dayList == null) {
+                            dayList = new ArrayList<>();
+                            weekMeals.put(dayKey, dayList);
+                        }
+                        dayList.add(meal);
                     }
 
-                    // Group meals by date and build the display list
-                    buildGroupedList(allMeals);
-
-                    // Toggle empty state vs list
-                    if (allMeals.isEmpty()) {
-                        tvEmpty.setVisibility(View.VISIBLE);
-                        recyclerView.setVisibility(View.GONE);
-                    } else {
-                        tvEmpty.setVisibility(View.GONE);
-                        recyclerView.setVisibility(View.VISIBLE);
-                    }
-
-                    adapter.notifyDataSetChanged();
+                    refreshWeekPillTotals();
+                    renderSelectedDayTimeline();
                 }
             })
             .addOnFailureListener(new OnFailureListener() {
                 @Override
                 public void onFailure(@NonNull Exception e) {
-                    Log.e(TAG, "Failed to load meals", e);
-                    if (getActivity() != null) {
+                    Log.e(TAG, "Failed to load timeline", e);
+                    if (isAdded() && getActivity() != null) {
                         Toast.makeText(getActivity(),
-                                "Could not load meal history",
-                                Toast.LENGTH_SHORT).show();
+                                "Failed to load timeline", Toast.LENGTH_SHORT).show();
                     }
+                    renderSelectedDayTimeline();
                 }
             });
     }
 
-    // ────────────────────────────────────────────────────────────
-    //  Helpers
-    // ────────────────────────────────────────────────────────────
-
-    /**
-     * Parses a Firestore document into a Meal object.
-     * Builds a display name from the items array
-     * ("chicken curry + 2 more").
-     */
-    private Meal parseMealDoc(QueryDocumentSnapshot doc) {
-        Meal meal = new Meal();
-
-        // Build display name from the items array
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> items =
-                (List<Map<String, Object>>) doc.get("items");
-        if (items != null && !items.isEmpty()) {
-            String firstName = (String) items.get(0).get("name");
-            if (firstName != null) {
-                firstName = firstName.replace("_", " ");
-            } else {
-                firstName = "Unknown";
+    private void refreshWeekPillTotals() {
+        for (int i = 0; i < weekSelector.getDayCount(); i++) {
+            List<Meal> list = weekMeals.get(weekSelector.getDateKey(i));
+            int total = 0;
+            if (list != null) {
+                for (Meal m : list) {
+                    total += (int) Math.round(m.getCalories());
+                }
             }
-            if (items.size() > 1) {
-                meal.setFoodName(firstName
-                        + " + " + (items.size() - 1) + " more");
-            } else {
-                meal.setFoodName(firstName);
-            }
-        } else {
-            meal.setFoodName("Unknown meal");
+            weekSelector.setDailyTotal(i, total);
         }
-
-        // Read totals
-        Double c  = doc.getDouble("totalCalories");
-        Double p  = doc.getDouble("totalProtein");
-        Double cb = doc.getDouble("totalCarbs");
-        Double f  = doc.getDouble("totalFat");
-
-        meal.setGrams(0);  // not stored at top level
-        meal.setCalories(c  != null ? c  : 0);
-        meal.setProtein(p   != null ? p  : 0);
-        meal.setCarbs(cb    != null ? cb : 0);
-        meal.setFat(f       != null ? f  : 0);
-
-        // Firestore Timestamp → java.util.Date
-        com.google.firebase.Timestamp ts = doc.getTimestamp("timestamp");
-        if (ts != null) {
-            meal.setTimestamp(ts.toDate());
-        } else {
-            meal.setTimestamp(new Date());
-        }
-
-        return meal;
     }
 
-    /**
-     * Takes a time-sorted list of meals and builds the grouped
-     * display list with date headers inserted between groups.
-     *
-     * "Today", "Yesterday", or "dd MMM yyyy" for older dates.
-     */
-    private void buildGroupedList(List<Meal> meals) {
-        displayList.clear();
+    private void renderSelectedDayTimeline() {
+        if (!isAdded() || getContext() == null) return;
 
-        // Compute today's and yesterday's date keys for labelling
+        entries.clear();
+        String dayKey = weekSelector.getDateKey(selectedDayIndex);
+        List<Meal> dayList = weekMeals.get(dayKey);
+        if (dayList == null) dayList = new ArrayList<>();
+
+        Collections.sort(dayList, new Comparator<Meal>() {
+            @Override
+            public int compare(Meal a, Meal b) {
+                long ta = a.getTimestamp() != null ? a.getTimestamp().getTime() : 0L;
+                long tb = b.getTimestamp() != null ? b.getTimestamp().getTime() : 0L;
+                return Long.compare(ta, tb);
+            }
+        });
+
+        boolean isToday = (selectedDayIndex == weekSelector.getTodayIndex());
+        long nowMillis = System.currentTimeMillis();
+        boolean insertedNow = false;
+        String nowLabel = nowFmt.format(new Date()).toLowerCase(Locale.getDefault());
+
+        for (Meal meal : dayList) {
+            long mealMillis = meal.getTimestamp() != null ? meal.getTimestamp().getTime() : 0L;
+            if (isToday && !insertedNow && mealMillis > nowMillis) {
+                entries.add(TimelineEntry.nowMarker(nowLabel));
+                insertedNow = true;
+            }
+            entries.add(TimelineEntry.meal(meal, accentColorForMeal(meal.getTimestamp())));
+        }
+
+        if (isToday && !insertedNow && !dayList.isEmpty()) {
+            entries.add(TimelineEntry.nowMarker(nowLabel));
+        }
+
+        if (dayList.isEmpty()) {
+            tvEmpty.setVisibility(View.VISIBLE);
+            recyclerView.setVisibility(View.GONE);
+        } else {
+            tvEmpty.setVisibility(View.GONE);
+            recyclerView.setVisibility(View.VISIBLE);
+        }
+        adapter.notifyDataSetChanged();
+    }
+
+    private int accentColorForMeal(Date ts) {
         Calendar cal = Calendar.getInstance();
-        String todayKey = dateKeyFmt.format(cal.getTime());
+        cal.setTime(ts != null ? ts : new Date());
+        int hour = cal.get(Calendar.HOUR_OF_DAY);
+        if (hour >= 5 && hour < 11)       return ContextCompat.getColor(requireContext(), R.color.ds_accent_start);
+        else if (hour >= 11 && hour < 16) return ContextCompat.getColor(requireContext(), R.color.ds_success);
+        else if (hour >= 16 && hour < 19) return 0xFF9B59FF;
+        else                              return ContextCompat.getColor(requireContext(), R.color.ds_warning);
+    }
 
-        cal.add(Calendar.DAY_OF_MONTH, -1);
-        String yesterdayKey = dateKeyFmt.format(cal.getTime());
+    // ────────────────────────────────────────────────────────────
+    //  Swipe to delete with Undo
+    // ────────────────────────────────────────────────────────────
 
-        String lastDateKey = "";  // tracks when the date group changes
-
-        for (Meal meal : meals) {
-            Date ts = meal.getTimestamp();
-            if (ts == null) continue;
-
-            String dateKey = dateKeyFmt.format(ts);
-
-            // Insert a header when the date changes
-            if (!dateKey.equals(lastDateKey)) {
-                String label;
-                if (dateKey.equals(todayKey)) {
-                    label = "Today";
-                } else if (dateKey.equals(yesterdayKey)) {
-                    label = "Yesterday";
-                } else {
-                    label = dateDisplayFmt.format(ts);
-                }
-                displayList.add(HistoryItem.header(label));
-                lastDateKey = dateKey;
+    private void attachSwipeToDelete() {
+        ItemTouchHelper.SimpleCallback callback = new ItemTouchHelper.SimpleCallback(
+                0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+            @Override
+            public int getSwipeDirs(@NonNull RecyclerView rv,
+                                    @NonNull RecyclerView.ViewHolder vh) {
+                int pos = vh.getAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION || pos >= entries.size()) return 0;
+                if (adapter.getEntry(pos).type == TimelineAdapter.TYPE_NOW) return 0;
+                return super.getSwipeDirs(rv, vh);
             }
 
-            // Add the meal row
-            displayList.add(HistoryItem.meal(meal));
+            @Override
+            public boolean onMove(@NonNull RecyclerView rv,
+                                  @NonNull RecyclerView.ViewHolder vh,
+                                  @NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder vh, int direction) {
+                int pos = vh.getAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION || pos >= entries.size()) return;
+                TimelineEntry entry = adapter.getEntry(pos);
+                if (entry.meal != null) {
+                    deleteMealWithUndo(entry.meal);
+                }
+            }
+        };
+        new ItemTouchHelper(callback).attachToRecyclerView(recyclerView);
+    }
+
+    private void deleteMealWithUndo(final Meal meal) {
+        final String dayKey = weekSelector.getDateKey(selectedDayIndex);
+        List<Meal> dayList = weekMeals.get(dayKey);
+        if (dayList != null) {
+            dayList.remove(meal);
         }
+        refreshWeekPillTotals();
+        renderSelectedDayTimeline();
+
+        if (auth == null || db == null || auth.getCurrentUser() == null || meal.getId() == null) {
+            return;
+        }
+        final String uid = auth.getCurrentUser().getUid();
+
+        db.collection("users").document(uid).collection("meals")
+            .document(meal.getId())
+            .delete()
+            .addOnSuccessListener(new OnSuccessListener<Void>() {
+                @Override
+                public void onSuccess(Void unused) {
+                    if (!isAdded() || getView() == null) return;
+                    Snackbar sb = Snackbar.make(getView(),
+                            "Meal deleted", Snackbar.LENGTH_LONG);
+                    sb.setActionTextColor(
+                            ContextCompat.getColor(requireContext(), R.color.ds_accent_start));
+                    sb.setAction("UNDO", new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            restoreMeal(uid, dayKey, meal);
+                        }
+                    });
+                    sb.show();
+                }
+            });
+    }
+
+    private void restoreMeal(String uid, final String dayKey, final Meal meal) {
+        List<Map<String, Object>> items = new ArrayList<>();
+        try {
+            if (meal.getItemsJson() != null) {
+                JSONArray arr = new JSONArray(meal.getItemsJson());
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject obj = arr.getJSONObject(i);
+                    Map<String, Object> m = new HashMap<>();
+                    m.put("name", obj.optString("name", meal.getFoodName()));
+                    m.put("grams", obj.optDouble("grams", meal.getGrams()));
+                    m.put("calories", obj.optDouble("calories", meal.getCalories()));
+                    m.put("protein", obj.optDouble("protein", meal.getProtein()));
+                    m.put("carbs", obj.optDouble("carbs", meal.getCarbs()));
+                    m.put("fat", obj.optDouble("fat", meal.getFat()));
+                    items.add(m);
+                }
+            }
+        } catch (Exception ignored) { }
+
+        Map<String, Object> doc = new HashMap<>();
+        doc.put("items", items);
+        doc.put("totalCalories", meal.getCalories());
+        doc.put("totalProtein", meal.getProtein());
+        doc.put("totalCarbs", meal.getCarbs());
+        doc.put("totalFat", meal.getFat());
+        doc.put("timestamp", meal.getTimestamp() != null
+                ? new Timestamp(meal.getTimestamp())
+                : Timestamp.now());
+
+        db.collection("users").document(uid).collection("meals")
+            .document(meal.getId())
+            .set(doc)
+            .addOnSuccessListener(new OnSuccessListener<Void>() {
+                @Override
+                public void onSuccess(Void unused) {
+                    if (!isAdded()) return;
+                    List<Meal> dayList = weekMeals.get(dayKey);
+                    if (dayList == null) {
+                        dayList = new ArrayList<>();
+                        weekMeals.put(dayKey, dayList);
+                    }
+                    dayList.add(meal);
+                    refreshWeekPillTotals();
+                    renderSelectedDayTimeline();
+                }
+            });
     }
 }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large round shutter button with soft outer blue glow and inner white-blue core -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Soft ambient blue glow -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="48dp"
+                android:startColor="#664F8BFF"
+                android:endColor="#004F8BFF" />
+            <size android:width="96dp" android:height="96dp" />
+        </shape>
+    </item>
+
+    <!-- Outer translucent ring -->
+    <item
+        android:top="10dp"
+        android:bottom="10dp"
+        android:left="10dp"
+        android:right="10dp">
+        <shape android:shape="oval">
+            <solid android:color="#33FFFFFF" />
+            <stroke
+                android:width="2.5dp"
+                android:color="#FF4F8BFF" />
+        </shape>
+    </item>
+
+    <!-- Inner bright gradient shutter disc -->
+    <item
+        android:top="18dp"
+        android:bottom="18dp"
+        android:left="18dp"
+        android:right="18dp">
+        <shape android:shape="oval">
+            <gradient
+                android:angle="135"
+                android:startColor="#FFF1F3F7"
+                android:endColor="#FFD8E4FF" />
+        </shape>
+    </item>
+
+</layer-list>

@@ -1,43 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- History fragment — dark themed RecyclerView + empty state.
-     IDs preserved: tv_empty, rv_meals -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Day View (Timeline): glass header + WeekSelector + vertical timeline + swipe-to-delete -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp"
-    android:clipToPadding="false"
-    android:paddingBottom="100dp">
+    android:orientation="vertical">
 
-    <!-- Title at the top -->
-    <LinearLayout
+    <!-- Glass Header (back, settings, full date, WeekSelector) -->
+    <com.example.foodvison.designsystem.GlassPanel
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="10dp">
 
-        <TextView
-            style="@style/DS.Text.Title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
-            android:text="Meal History" />
-
-        <!-- Shown when the list is empty -->
-        <TextView
-            android:id="@+id/tv_empty"
-            style="@style/DS.Text.Caption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/no_meals_yet"
-            android:visibility="gone" />
-
-        <!-- Meal list (grouped by date) -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_meals"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-    </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginBottom="12dp">
 
-</FrameLayout>
+                <ImageButton
+                    android:id="@+id/btn_back"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_settings_circle"
+                    android:src="@drawable/ic_back_ds"
+                    android:scaleType="centerInside"
+                    android:contentDescription="Back" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="DAY TIMELINE"
+                        android:letterSpacing="0.08" />
+
+                    <TextView
+                        android:id="@+id/tv_full_date"
+                        style="@style/DS.Text.CardTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Saturday, Dec 5"
+                        android:textSize="17sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btn_settings"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_settings_circle"
+                    android:src="@drawable/ic_settings_ds"
+                    android:scaleType="centerInside"
+                    android:contentDescription="Settings" />
+            </LinearLayout>
+
+            <com.example.foodvison.designsystem.WeekSelector
+                android:id="@+id/week_selector"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:ds_showWeekdays="false" />
+
+        </LinearLayout>
+    </com.example.foodvison.designsystem.GlassPanel>
+
+    <!-- Empty state -->
+    <com.example.foodvison.designsystem.GlassPanel
+        android:id="@+id/tv_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+            <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_marginBottom="10dp"
+                android:src="@drawable/bg_empty_meals_illustration"
+                android:contentDescription="No meals" />
+
+            <TextView
+                style="@style/DS.Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No meals logged for this day."
+                android:textColor="@color/ds_text_secondary" />
+        </LinearLayout>
+    </com.example.foodvison.designsystem.GlassPanel>
+
+    <!-- Vertical Timeline RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_meals"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="108dp" />
+
+</LinearLayout>

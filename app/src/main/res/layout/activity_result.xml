@@ -1,140 +1,421 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Result screen — dark glassmorphic redesign.
-    IDs preserved: toolbar, rv_items, tv_empty, layout_bottom,
-    tv_total_calories, tv_total_protein, tv_total_carbs,
-    tv_total_fat, btn_save_meal
+    Result screen — photo on top + rising GlassBottomSheet with detected dish,
+    alternative chips, gram stepper + slider, large kcal, 3 macro SoftCard tiles,
+    warning banner, and glowing "Add to today" gradient button.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/background">
 
-    <!-- Dark toolbar -->
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <!-- Scrollable content: photo header + rising GlassBottomSheet -->
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/ds_surface"
-        app:title="@string/result_title"
-        app:titleTextColor="@color/ds_text_primary"
-        app:navigationIcon="?attr/homeAsUpIndicator"
-        app:navigationIconTint="@color/ds_text_primary" />
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-    <!-- Food items list -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_items"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:padding="12dp"
-        android:clipToPadding="false" />
-
-    <!-- Empty state -->
-    <TextView
-        android:id="@+id/tv_empty"
-        style="@style/DS.Text.Body"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="All items removed.\nGo back and analyze again."
-        android:textColor="@color/ds_text_secondary"
-        android:visibility="gone" />
-
-    <!-- Bottom section: totals glass panel + save -->
-    <LinearLayout
-        android:id="@+id/layout_bottom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@color/ds_surface">
-
-        <!-- Totals glass card -->
-        <com.example.foodvison.designsystem.GlassPanel
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp">
+            android:orientation="vertical">
 
-            <LinearLayout
+            <!-- ═══ Top Photo Header ═══ -->
+            <FrameLayout
+                android:id="@+id/photo_header"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:layout_height="220dp"
+                android:background="@color/ds_photo_bg">
 
-                <TextView
-                    style="@style/DS.Text.CardTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="6dp"
-                    android:text="Meal Totals" />
+                <ImageView
+                    android:id="@+id/iv_food_photo"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="Scanned meal photo" />
 
-                <!-- Row 1: Calories + Protein -->
+                <!-- Empty fallback illustration if launched via Search without photo -->
+                <ImageView
+                    android:id="@+id/iv_photo_fallback"
+                    android:layout_width="110dp"
+                    android:layout_height="110dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/bg_empty_meals_illustration"
+                    android:visibility="gone"
+                    android:contentDescription="Food illustration" />
+
+                <!-- Floating back button -->
+                <ImageButton
+                    android:id="@+id/btn_back"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="40dp"
+                    android:background="@drawable/bg_settings_circle"
+                    android:src="@drawable/ic_back_ds"
+                    android:scaleType="centerInside"
+                    android:contentDescription="Back" />
+            </FrameLayout>
+
+            <!-- ═══ Rising GlassBottomSheet ═══ -->
+            <com.example.foodvison.designsystem.GlassBottomSheet
+                android:id="@+id/result_sheet"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="-24dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="28dp">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="vertical">
 
+                    <!-- Dish Name + Confidence Badge -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_food_name"
+                            style="@style/DS.Text.Title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="8dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:text="Apple Pie"
+                            android:textSize="24sp" />
+
+                        <TextView
+                            android:id="@+id/tv_confidence"
+                            style="@style/DS.Text.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_default"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp"
+                            android:text="99% match"
+                            android:textColor="@color/ds_accent_start"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Alternative guess chips -->
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chip_group_candidates"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        app:chipSpacingHorizontal="8dp"
+                        app:chipSpacingVertical="4dp" />
+
+                    <!-- Manual search link -->
+                    <TextView
+                        android:id="@+id/tv_wrong_food"
+                        style="@style/DS.Text.Link"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:text="Wrong food? Search manually" />
+
+                    <!-- Large Calorie Number -->
                     <TextView
                         android:id="@+id/tv_total_calories"
-                        style="@style/DS.Text.Body"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Cal: 0 kcal"
-                        android:textColor="@color/progress_calories"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="14dp"
+                        android:fontFamily="@font/plus_jakarta_sans_bold"
+                        android:text="356 kcal"
+                        android:textColor="@color/ds_text_primary"
+                        android:textSize="36sp" />
 
-                    <TextView
-                        android:id="@+id/tv_total_protein"
-                        style="@style/DS.Text.Body"
-                        android:layout_width="0dp"
+                    <!-- ═══ Gram Stepper (- / +) + Slider ═══ -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Prot: 0 g"
-                        android:textColor="@color/progress_protein" />
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/DS.Text.Caption"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="PORTION SIZE"
+                            android:letterSpacing="0.08" />
+
+                        <TextView
+                            android:id="@+id/btn_grams_minus"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_settings_circle"
+                            android:gravity="center"
+                            android:text="-"
+                            android:textColor="@color/ds_text_primary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_grams_value"
+                            style="@style/DS.Text.CardTitle"
+                            android:layout_width="76dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="150 g"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/btn_grams_plus"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:background="@drawable/bg_settings_circle"
+                            android:gravity="center"
+                            android:text="+"
+                            android:textColor="@color/ds_text_primary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/slider_grams"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:value="150"
+                        android:valueFrom="10"
+                        android:valueTo="600"
+                        android:stepSize="5"
+                        app:thumbColor="@color/ds_accent_start"
+                        app:trackColorActive="@color/ds_accent_start"
+                        app:trackColorInactive="@color/ds_track_bg" />
+
+                    <!-- ═══ Three Macro SoftCard Tiles ═══ -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <!-- Protein tile -->
+                        <com.example.foodvison.designsystem.SoftCard
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="6dp"
+                            app:ds_showAccentBar="true"
+                            app:ds_accentBarColor="@color/progress_protein">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <TextView
+                                    style="@style/DS.Text.Caption"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Protein" />
+
+                                <TextView
+                                    android:id="@+id/tv_tile_protein"
+                                    style="@style/DS.Text.CardTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="0.0 g"
+                                    android:textSize="16sp" />
+
+                                <ProgressBar
+                                    android:id="@+id/progress_tile_protein"
+                                    style="@android:style/Widget.ProgressBar.Horizontal"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="5dp"
+                                    android:layout_marginTop="8dp"
+                                    android:max="100"
+                                    android:progress="0"
+                                    android:progressDrawable="@drawable/bg_progress_track"
+                                    android:progressTint="@color/progress_protein"
+                                    android:progressBackgroundTint="@color/ds_track_bg" />
+
+                                <TextView
+                                    android:id="@+id/tv_tile_protein_pct"
+                                    style="@style/DS.Text.Caption"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="0% of left"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+                        </com.example.foodvison.designsystem.SoftCard>
+
+                        <!-- Carbs tile -->
+                        <com.example.foodvison.designsystem.SoftCard
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="3dp"
+                            android:layout_marginEnd="3dp"
+                            app:ds_showAccentBar="true"
+                            app:ds_accentBarColor="@color/progress_carbs">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <TextView
+                                    style="@style/DS.Text.Caption"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Carbs" />
+
+                                <TextView
+                                    android:id="@+id/tv_tile_carbs"
+                                    style="@style/DS.Text.CardTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="0.0 g"
+                                    android:textSize="16sp" />
+
+                                <ProgressBar
+                                    android:id="@+id/progress_tile_carbs"
+                                    style="@android:style/Widget.ProgressBar.Horizontal"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="5dp"
+                                    android:layout_marginTop="8dp"
+                                    android:max="100"
+                                    android:progress="0"
+                                    android:progressDrawable="@drawable/bg_progress_track"
+                                    android:progressTint="@color/progress_carbs"
+                                    android:progressBackgroundTint="@color/ds_track_bg" />
+
+                                <TextView
+                                    android:id="@+id/tv_tile_carbs_pct"
+                                    style="@style/DS.Text.Caption"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="0% of left"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+                        </com.example.foodvison.designsystem.SoftCard>
+
+                        <!-- Fat tile -->
+                        <com.example.foodvison.designsystem.SoftCard
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            app:ds_showAccentBar="true"
+                            app:ds_accentBarColor="@color/progress_fat">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <TextView
+                                    style="@style/DS.Text.Caption"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Fat" />
+
+                                <TextView
+                                    android:id="@+id/tv_tile_fat"
+                                    style="@style/DS.Text.CardTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="0.0 g"
+                                    android:textSize="16sp" />
+
+                                <ProgressBar
+                                    android:id="@+id/progress_tile_fat"
+                                    style="@android:style/Widget.ProgressBar.Horizontal"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="5dp"
+                                    android:layout_marginTop="8dp"
+                                    android:max="100"
+                                    android:progress="0"
+                                    android:progressDrawable="@drawable/bg_progress_track"
+                                    android:progressTint="@color/progress_fat"
+                                    android:progressBackgroundTint="@color/ds_track_bg" />
+
+                                <TextView
+                                    android:id="@+id/tv_tile_fat_pct"
+                                    style="@style/DS.Text.Caption"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="0% of left"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+                        </com.example.foodvison.designsystem.SoftCard>
+
+                    </LinearLayout>
+
+                    <!-- Limit Warning Banner -->
+                    <com.example.foodvison.designsystem.GlassPanel
+                        android:id="@+id/banner_warning"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tv_warning_text"
+                            style="@style/DS.Text.Caption"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:padding="12dp"
+                            android:text="Near daily limit"
+                            android:textColor="@color/ds_warning"
+                            android:textStyle="bold" />
+                    </com.example.foodvison.designsystem.GlassPanel>
+
+                    <!-- Full-width blue gradient "Add to today" button + soft pulse glow -->
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp">
+
+                        <View
+                            android:id="@+id/save_glow_pulse"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_splash_glow"
+                            android:alpha="0" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_save_meal"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_gradient_button"
+                            android:text="Add to today"
+                            android:textColor="@color/white"
+                            android:textSize="16sp"
+                            app:backgroundTint="@null" />
+                    </FrameLayout>
+
                 </LinearLayout>
+            </com.example.foodvison.designsystem.GlassBottomSheet>
 
-                <!-- Row 2: Carbs + Fat -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="2dp">
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
-                    <TextView
-                        android:id="@+id/tv_total_carbs"
-                        style="@style/DS.Text.Body"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Carbs: 0 g"
-                        android:textColor="@color/progress_carbs" />
-
-                    <TextView
-                        android:id="@+id/tv_total_fat"
-                        style="@style/DS.Text.Body"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Fat: 0 g"
-                        android:textColor="@color/progress_fat" />
-                </LinearLayout>
-
-            </LinearLayout>
-        </com.example.foodvison.designsystem.GlassPanel>
-
-        <!-- Save button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_save_meal"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="@string/btn_save_meal"
-            android:textSize="16sp" />
-
-    </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>

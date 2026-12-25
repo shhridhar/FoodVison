@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Horizontal glowing blue scanning laser line -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:startColor="#004F8BFF"
+        android:centerColor="#FF4F8BFF"
+        android:endColor="#004F8BFF" />
+    <corners android:radius="2dp" />
+</shape>

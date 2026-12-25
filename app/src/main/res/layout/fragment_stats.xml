@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weekly Stats tab: weekly bar chart on a GlassPanel + calorie & macro averages -->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="108dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="16dp">
+
+        <TextView
+            style="@style/DS.Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="THIS WEEK"
+            android:letterSpacing="0.08" />
+
+        <TextView
+            style="@style/DS.Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="History &amp; Stats" />
+
+        <!-- Weekly Bar Chart GlassPanel -->
+        <com.example.foodvison.designsystem.GlassPanel
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="18dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        style="@style/DS.Text.CardTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Weekly Calories" />
+
+                    <TextView
+                        android:id="@+id/tv_target_legend"
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Goal: 2,000 kcal" />
+                </LinearLayout>
+
+                <com.example.foodvison.designsystem.WeeklyBarChartView
+                    android:id="@+id/weekly_bar_chart"
+                    android:layout_width="match_parent"
+                    android:layout_height="190dp" />
+
+                <!-- Legend row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="16dp"
+                        android:text="● Today"
+                        android:textColor="@color/ds_accent_start" />
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="16dp"
+                        android:text="● Over limit"
+                        android:textColor="@color/ds_danger" />
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--- Daily goal"
+                        android:textColor="@color/ds_text_secondary" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </com.example.foodvison.designsystem.GlassPanel>
+
+        <!-- Daily Averages -->
+        <TextView
+            style="@style/DS.Text.SectionHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:text="Daily Averages" />
+
+        <!-- Row 1: Calories + Protein -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="10dp">
+
+            <com.example.foodvison.designsystem.SoftCard
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                app:ds_showAccentBar="true"
+                app:ds_accentBarColor="@color/ds_warning">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Avg Calories" />
+
+                    <TextView
+                        android:id="@+id/tv_avg_calories"
+                        style="@style/DS.Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="0 kcal"
+                        android:textSize="20sp" />
+                </LinearLayout>
+            </com.example.foodvison.designsystem.SoftCard>
+
+            <com.example.foodvison.designsystem.SoftCard
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                app:ds_showAccentBar="true"
+                app:ds_accentBarColor="@color/ds_accent_start">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Avg Protein" />
+
+                    <TextView
+                        android:id="@+id/tv_avg_protein"
+                        style="@style/DS.Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="0 g"
+                        android:textSize="20sp" />
+                </LinearLayout>
+            </com.example.foodvison.designsystem.SoftCard>
+        </LinearLayout>
+
+        <!-- Row 2: Carbs + Fat -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.example.foodvison.designsystem.SoftCard
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                app:ds_showAccentBar="true"
+                app:ds_accentBarColor="@color/ds_success">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Avg Carbs" />
+
+                    <TextView
+                        android:id="@+id/tv_avg_carbs"
+                        style="@style/DS.Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="0 g"
+                        android:textSize="20sp" />
+                </LinearLayout>
+            </com.example.foodvison.designsystem.SoftCard>
+
+            <com.example.foodvison.designsystem.SoftCard
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                app:ds_showAccentBar="true"
+                app:ds_accentBarColor="@color/ds_danger">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Avg Fat" />
+
+                    <TextView
+                        android:id="@+id/tv_avg_fat"
+                        style="@style/DS.Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="0 g"
+                        android:textSize="20sp" />
+                </LinearLayout>
+            </com.example.foodvison.designsystem.SoftCard>
+        </LinearLayout>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

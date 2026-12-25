@@ -1,32 +1,51 @@
 package com.example.foodvison.activities;
 
+import android.Manifest;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.Intent;
-import android.database.Cursor;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.FileProvider;
+import androidx.camera.core.Camera;
+import androidx.camera.core.CameraSelector;
+import androidx.camera.core.ImageCapture;
+import androidx.camera.core.ImageCaptureException;
+import androidx.camera.core.Preview;
+import androidx.camera.lifecycle.ProcessCameraProvider;
+import androidx.camera.view.PreviewView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.foodvison.R;
 import com.example.foodvison.models.FoodResultItem;
 import com.example.foodvison.models.PredictionResponse;
 import com.example.foodvison.network.ApiClient;
 import com.example.foodvison.network.ApiService;
+import com.example.foodvison.utils.AnimHelper;
 import com.example.foodvison.utils.EdgeToEdge;
-import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.button.MaterialButton;
+import com.google.common.util.concurrent.ListenableFuture;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -41,6 +60,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -50,134 +70,263 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * CaptureActivity.java — camera + gallery screen.
+ * CaptureActivity — full-screen CameraX scan screen.
  *
  * Flow:
- *   1. User taps "Camera" → system camera opens via ACTION_IMAGE_CAPTURE.
- *      OR user taps "Gallery" → system picker opens via ACTION_PICK.
- *   2. The chosen/captured photo is displayed in the ImageView preview.
- *   3. User taps "Analyze Food" → a loading spinner appears, the photo
- *      is sent to the Flask API via Retrofit (POST /analyze).
- *   4. On success → opens ResultActivity with the top prediction data.
- *   5. On failure → shows a clear error message (no internet, server
- *      down, timeout, etc.).
- *
- * Navigation:
- *   Toolbar back → finish()
- *   Analyze success → ResultActivity
+ *   1. Live CameraX PreviewView with floating glass top bar (back, flash),
+ *      accent-blue viewfinder brackets, glowing shutter button, and gallery shortcut.
+ *   2. On shutter tap or gallery pick: photo shrinks into a rounded glowing frame,
+ *      a blue scan line sweeps across it, and rotating micro-copy plays while
+ *      POST /analyze uploads in the background.
+ *   3. On success -> opens ResultActivity with predictions, candidates, and photo_path.
  */
 public class CaptureActivity extends AppCompatActivity {
 
     private static final String TAG = "CaptureActivity";
-
-    // Request codes for startActivityForResult
-    private static final int REQUEST_IMAGE_CAPTURE = 1;
+    private static final int REQ_CAMERA_PERMISSION = 101;
     private static final int REQUEST_GALLERY_PICK  = 2;
 
-    // Views
-    private ImageView      ivPreview;
-    private MaterialButton btnCamera, btnGallery, btnAnalyze;
-    private ProgressBar    progressLoading;
-    private TextView       tvStatus;
+    private static final String[] SCAN_MESSAGES = {
+            "Reading the plate...",
+            "Counting the carbs...",
+            "Checking protein & fats...",
+            "Matching nutrition data..."
+    };
 
-    // Path to the photo file that will be sent to the API
+    // CameraX
+    private PreviewView  previewView;
+    private ImageCapture imageCapture;
+    private Camera       camera;
+    private boolean      flashEnabled = false;
+
+    // UI views
+    private View        topBar, bottomControls, viewfinderBrackets;
+    private View        scanningOverlay, scanFrame, scanLine;
+    private ImageView   ivPreview;
+    private ImageButton btnFlash, btnShutter, btnGallery;
+    private TextView    tvStatus;
+
+    // Animations & micro-copy rotation
+    private ObjectAnimator scanLineAnim;
+    private final Handler  microCopyHandler = new Handler(Looper.getMainLooper());
+    private int            microCopyIndex = 0;
+
     private String currentPhotoPath;
+
+    private final Runnable microCopyRunnable = new Runnable() {
+        @Override
+        public void run() {
+            microCopyIndex = (microCopyIndex + 1) % SCAN_MESSAGES.length;
+            if (tvStatus != null) {
+                tvStatus.setText(SCAN_MESSAGES[microCopyIndex]);
+            }
+            microCopyHandler.postDelayed(this, 1400L);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.configureSystemBars(this);
         setContentView(R.layout.activity_capture);
 
-        // ── Edge-to-edge ────────────────────────────────────────
-        EdgeToEdge.apply(this, findViewById(android.R.id.content));
+        bindViews();
+        applyInsets();
+        setupListeners();
+        ensureCameraPermissionAndStart();
+    }
 
-        // ── Toolbar with back arrow ─────────────────────────────
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setNavigationOnClickListener(new View.OnClickListener() {
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopScanAnimation();
+    }
+
+    private void bindViews() {
+        previewView        = findViewById(R.id.preview_view);
+        topBar             = findViewById(R.id.top_bar);
+        bottomControls     = findViewById(R.id.bottom_controls);
+        viewfinderBrackets = findViewById(R.id.viewfinder_brackets);
+        scanningOverlay    = findViewById(R.id.scanning_overlay);
+        scanFrame          = findViewById(R.id.scan_frame);
+        scanLine           = findViewById(R.id.scan_line);
+        ivPreview          = findViewById(R.id.iv_preview);
+        btnFlash           = findViewById(R.id.btn_flash);
+        btnShutter         = findViewById(R.id.btn_take_photo);
+        btnGallery         = findViewById(R.id.btn_gallery);
+        tvStatus           = findViewById(R.id.tv_status);
+    }
+
+    private void applyInsets() {
+        final float dp = getResources().getDisplayMetrics().density;
+        ViewCompat.setOnApplyWindowInsetsListener(topBar,
+                new androidx.core.view.OnApplyWindowInsetsListener() {
+            @NonNull
+            @Override
+            public WindowInsetsCompat onApplyWindowInsets(@NonNull View v,
+                                                          @NonNull WindowInsetsCompat insets) {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                android.view.ViewGroup.MarginLayoutParams lp =
+                        (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+                lp.topMargin = bars.top + (int) (12 * dp);
+                v.setLayoutParams(lp);
+                bottomControls.setPadding(
+                        bottomControls.getPaddingLeft(),
+                        bottomControls.getPaddingTop(),
+                        bottomControls.getPaddingRight(),
+                        bars.bottom + (int) (24 * dp));
+                return insets;
+            }
+        });
+    }
+
+    private void setupListeners() {
+        findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
             }
         });
 
-        // ── Bind views ──────────────────────────────────────────
-        ivPreview       = findViewById(R.id.iv_preview);
-        btnCamera       = findViewById(R.id.btn_take_photo);
-        btnGallery      = findViewById(R.id.btn_gallery);
-        btnAnalyze      = findViewById(R.id.btn_analyze);
-        progressLoading = findViewById(R.id.progress_loading);
-        tvStatus        = findViewById(R.id.tv_status);
-
-        // Analyze starts disabled – enabled after a photo is chosen
-        btnAnalyze.setEnabled(false);
-
-        // ── Camera button ───────────────────────────────────────
-        btnCamera.setOnClickListener(new View.OnClickListener() {
+        btnFlash.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openCamera();
+                toggleFlash();
             }
         });
 
-        // ── Gallery button ──────────────────────────────────────
+        btnShutter.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                captureWithCameraX();
+            }
+        });
+
         btnGallery.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 openGallery();
             }
         });
+    }
 
-        // ── Analyze button ──────────────────────────────────────
-        btnAnalyze.setOnClickListener(new View.OnClickListener() {
+    // ════════════════════════════════════════════════════════════
+    //  CAMERAX SETUP & CAPTURE
+    // ════════════════════════════════════════════════════════════
+
+    private void ensureCameraPermissionAndStart() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            startCamera();
+        } else {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{ Manifest.permission.CAMERA },
+                    REQ_CAMERA_PERMISSION);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_CAMERA_PERMISSION) {
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startCamera();
+            } else {
+                Toast.makeText(this,
+                        "Camera permission denied — you can still pick from Gallery",
+                        Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    private void startCamera() {
+        final ListenableFuture<ProcessCameraProvider> future =
+                ProcessCameraProvider.getInstance(this);
+
+        future.addListener(new Runnable() {
             @Override
-            public void onClick(View v) {
-                analyzePhoto();
+            public void run() {
+                try {
+                    ProcessCameraProvider provider = future.get();
+                    Preview preview = new Preview.Builder().build();
+                    preview.setSurfaceProvider(previewView.getSurfaceProvider());
+
+                    imageCapture = new ImageCapture.Builder()
+                            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                            .build();
+
+                    CameraSelector selector = CameraSelector.DEFAULT_BACK_CAMERA;
+                    provider.unbindAll();
+                    camera = provider.bindToLifecycle(
+                            CaptureActivity.this, selector, preview, imageCapture);
+                } catch (ExecutionException | InterruptedException | IllegalArgumentException e) {
+                    Log.e(TAG, "CameraX failed to start", e);
+                }
+            }
+        }, ContextCompat.getMainExecutor(this));
+    }
+
+    private void toggleFlash() {
+        if (camera == null || !camera.getCameraInfo().hasFlashUnit()) {
+            Toast.makeText(this, "Flash not available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        flashEnabled = !flashEnabled;
+        camera.getCameraControl().enableTorch(flashEnabled);
+        btnFlash.setImageResource(flashEnabled
+                ? R.drawable.ic_flash_on_ds
+                : R.drawable.ic_flash_off_ds);
+    }
+
+    private void captureWithCameraX() {
+        if (imageCapture == null) {
+            Toast.makeText(this, "Camera not ready — try Gallery", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        File photoFile;
+        try {
+            photoFile = createImageFile();
+        } catch (IOException e) {
+            Toast.makeText(this, "Could not create image file", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        btnShutter.setEnabled(false);
+
+        ImageCapture.OutputFileOptions options =
+                new ImageCapture.OutputFileOptions.Builder(photoFile).build();
+
+        imageCapture.takePicture(options, ContextCompat.getMainExecutor(this),
+                new ImageCapture.OnImageSavedCallback() {
+            @Override
+            public void onImageSaved(@NonNull ImageCapture.OutputFileResults output) {
+                btnShutter.setEnabled(true);
+                if (flashEnabled && camera != null) {
+                    flashEnabled = false;
+                    camera.getCameraControl().enableTorch(false);
+                    btnFlash.setImageResource(R.drawable.ic_flash_off_ds);
+                }
+                startScanAnimationAndAnalyze(currentPhotoPath);
+            }
+
+            @Override
+            public void onError(@NonNull ImageCaptureException exception) {
+                btnShutter.setEnabled(true);
+                Toast.makeText(CaptureActivity.this,
+                        "Capture failed: " + exception.getMessage(),
+                        Toast.LENGTH_SHORT).show();
             }
         });
     }
 
     // ════════════════════════════════════════════════════════════
-    //  IMAGE SOURCES
+    //  GALLERY PICKER & FILE HELPERS
     // ════════════════════════════════════════════════════════════
 
-    /**
-     * Opens the system camera to take a new photo.
-     * The photo is saved to a temp file via FileProvider.
-     */
-    private void openCamera() {
-        Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-
-        // Make sure a camera app exists on this device
-        if (cameraIntent.resolveActivity(getPackageManager()) == null) {
-            Toast.makeText(this,
-                    "No camera app found on this device",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        // Create a temp file to store the full-size image
-        File photoFile;
-        try {
-            photoFile = createImageFile();
-        } catch (IOException e) {
-            Toast.makeText(this,
-                    "Could not create image file",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        // Get a content URI via FileProvider so the camera can write to it
-        Uri photoUri = FileProvider.getUriForFile(
-                this,
-                getApplicationContext().getPackageName() + ".fileprovider",
-                photoFile);
-        cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
-        startActivityForResult(cameraIntent, REQUEST_IMAGE_CAPTURE);
-    }
-
-    /**
-     * Opens the system gallery/file picker to choose an existing photo.
-     */
     private void openGallery() {
         Intent galleryIntent = new Intent(Intent.ACTION_PICK,
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
@@ -185,56 +334,35 @@ public class CaptureActivity extends AppCompatActivity {
         startActivityForResult(galleryIntent, REQUEST_GALLERY_PICK);
     }
 
-    /**
-     * Creates a uniquely-named temp file in the app's pictures directory.
-     */
     private File createImageFile() throws IOException {
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss",
                 Locale.getDefault()).format(new Date());
-        String fileName = "FOOD_" + timeStamp;
         File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
-        File image = File.createTempFile(fileName, ".jpg", storageDir);
+        File image = File.createTempFile("FOOD_" + timeStamp, ".jpg", storageDir);
         currentPhotoPath = image.getAbsolutePath();
         return image;
     }
 
-    // ════════════════════════════════════════════════════════════
-    //  ACTIVITY RESULT — handles both camera and gallery
-    // ════════════════════════════════════════════════════════════
-
     @Override
-    protected void onActivityResult(int requestCode, int resultCode,
-                                    Intent data) {
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-
         if (resultCode != RESULT_OK) return;
 
-        if (requestCode == REQUEST_IMAGE_CAPTURE) {
-            // Camera: the photo was written to currentPhotoPath by the camera app
-            showPreview(currentPhotoPath);
-
-        } else if (requestCode == REQUEST_GALLERY_PICK && data != null) {
-            // Gallery: copy the selected image to our app's private storage
-            // (so we have a stable file path for Retrofit)
+        if (requestCode == REQUEST_GALLERY_PICK && data != null) {
             Uri selectedUri = data.getData();
             if (selectedUri != null) {
                 String copiedPath = copyUriToFile(selectedUri);
                 if (copiedPath != null) {
                     currentPhotoPath = copiedPath;
-                    showPreview(currentPhotoPath);
+                    startScanAnimationAndAnalyze(currentPhotoPath);
                 } else {
-                    Toast.makeText(this,
-                            "Could not load the selected image",
+                    Toast.makeText(this, "Could not load selected image",
                             Toast.LENGTH_SHORT).show();
                 }
             }
         }
     }
 
-    /**
-     * Copies a content:// URI to a temp file so Retrofit can read it.
-     * Returns the file path, or null on error.
-     */
     private String copyUriToFile(Uri uri) {
         try {
             InputStream inputStream = getContentResolver().openInputStream(uri);
@@ -248,189 +376,179 @@ public class CaptureActivity extends AppCompatActivity {
             while ((bytesRead = inputStream.read(buffer)) != -1) {
                 outputStream.write(buffer, 0, bytesRead);
             }
-
             inputStream.close();
             outputStream.close();
             return destFile.getAbsolutePath();
-
         } catch (IOException e) {
             Log.e(TAG, "Failed to copy gallery image", e);
             return null;
         }
     }
 
-    /**
-     * Decodes the photo at the given path and shows it in the ImageView.
-     * Enables the Analyze button only if decoding succeeds.
-     */
-    private void showPreview(String path) {
-        if (path == null) return;
+    // ════════════════════════════════════════════════════════════
+    //  SCAN ANIMATION + RETROFIT API CALL
+    // ════════════════════════════════════════════════════════════
 
+    private void startScanAnimationAndAnalyze(String path) {
         Bitmap bitmap = BitmapFactory.decodeFile(path);
-        if (bitmap != null) {
-            ivPreview.setImageBitmap(bitmap);
-            btnAnalyze.setEnabled(true);
+        if (bitmap == null) {
+            Toast.makeText(this, "Could not decode image", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        ivPreview.setImageBitmap(bitmap);
+        scanningOverlay.setVisibility(View.VISIBLE);
+        viewfinderBrackets.setVisibility(View.GONE);
+        bottomControls.setVisibility(View.GONE);
+
+        if (AnimHelper.areAnimationsEnabled(this)) {
+            // Shrink photo smoothly into the rounded frame with a soft glow
+            scanFrame.setScaleX(1.38f);
+            scanFrame.setScaleY(1.38f);
+            scanFrame.setAlpha(0.25f);
+            scanFrame.animate()
+                    .scaleX(1.0f)
+                    .scaleY(1.0f)
+                    .alpha(1.0f)
+                    .setDuration(360L)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+
+            // Sweeping blue scan line across the frame
+            scanLine.setVisibility(View.VISIBLE);
+            float sweepDist = 250f * getResources().getDisplayMetrics().density;
+            scanLine.setTranslationY(0f);
+            scanLineAnim = ObjectAnimator.ofFloat(scanLine, "translationY", 0f, sweepDist);
+            scanLineAnim.setDuration(1200L);
+            scanLineAnim.setRepeatMode(ValueAnimator.REVERSE);
+            scanLineAnim.setRepeatCount(ValueAnimator.INFINITE);
+            scanLineAnim.setInterpolator(new AccelerateDecelerateInterpolator());
+            scanLineAnim.start();
         } else {
-            Toast.makeText(this,
-                    "Could not decode the image — try again",
-                    Toast.LENGTH_SHORT).show();
+            scanFrame.setScaleX(1.0f);
+            scanFrame.setScaleY(1.0f);
+            scanFrame.setAlpha(1.0f);
+            scanLine.setVisibility(View.GONE);
+        }
+
+        // Rotate micro-copy
+        microCopyIndex = 0;
+        tvStatus.setText(SCAN_MESSAGES[0]);
+        microCopyHandler.removeCallbacks(microCopyRunnable);
+        microCopyHandler.postDelayed(microCopyRunnable, 1400L);
+
+        analyzePhoto();
+    }
+
+    private void stopScanAnimation() {
+        microCopyHandler.removeCallbacks(microCopyRunnable);
+        if (scanLineAnim != null) {
+            scanLineAnim.cancel();
+            scanLineAnim = null;
+        }
+        if (scanningOverlay != null) {
+            scanningOverlay.setVisibility(View.GONE);
+        }
+        if (viewfinderBrackets != null) {
+            viewfinderBrackets.setVisibility(View.VISIBLE);
+        }
+        if (bottomControls != null) {
+            bottomControls.setVisibility(View.VISIBLE);
         }
     }
 
-    // ════════════════════════════════════════════════════════════
-    //  RETROFIT API CALL
-    // ════════════════════════════════════════════════════════════
-
-    /**
-     * Sends the captured/picked photo to the Flask API and navigates
-     * to ResultActivity with the top prediction.
-     *
-     * Shows a loading spinner during the call and detailed error
-     * messages on failure (no internet, server down, timeout, etc.).
-     */
     private void analyzePhoto() {
         if (currentPhotoPath == null) {
-            Toast.makeText(this, "No photo to analyze",
-                    Toast.LENGTH_SHORT).show();
+            stopScanAnimation();
             return;
         }
 
-        // Verify the file actually exists before sending
         File photoFile = new File(currentPhotoPath);
         if (!photoFile.exists() || photoFile.length() == 0) {
-            Toast.makeText(this,
-                    "Photo file is missing or empty — take another photo",
-                    Toast.LENGTH_SHORT).show();
+            stopScanAnimation();
+            Toast.makeText(this, "Photo file missing — try again", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // ── Show loading state ──────────────────────────────────
-        setLoadingState(true);
-
-        // ── Prepare the image file as multipart/form-data ───────
         RequestBody requestBody = RequestBody.create(
                 MediaType.parse("image/jpeg"), photoFile);
         MultipartBody.Part imagePart = MultipartBody.Part.createFormData(
                 "image", photoFile.getName(), requestBody);
 
-        // ── Create the Retrofit service and make the call ───────
         ApiService api = ApiClient.getClient().create(ApiService.class);
-        Call<PredictionResponse> call = api.analyzeFood(imagePart);
-
-        call.enqueue(new Callback<PredictionResponse>() {
+        api.analyzeFood(imagePart).enqueue(new Callback<PredictionResponse>() {
             @Override
             public void onResponse(@NonNull Call<PredictionResponse> call,
                                    @NonNull Response<PredictionResponse> response) {
-                // ── Hide loading ────────────────────────────────
-                setLoadingState(false);
+                stopScanAnimation();
 
-                // ── Check HTTP-level errors ─────────────────────
                 if (!response.isSuccessful() || response.body() == null) {
-                    String msg;
-                    if (response.code() == 400) {
-                        msg = "Bad request — the server could not process the image.";
-                    } else if (response.code() == 500) {
-                        msg = "Server error — the Flask backend crashed. Check the terminal.";
-                    } else {
-                        msg = "Server returned error code " + response.code();
-                    }
-                    Toast.makeText(CaptureActivity.this, msg,
-                            Toast.LENGTH_LONG).show();
+                    String msg = response.code() == 400
+                            ? "Bad request — server could not process the image."
+                            : (response.code() == 500
+                                ? "Server error — check the Flask terminal."
+                                : "Server returned error code " + response.code());
+                    Toast.makeText(CaptureActivity.this, msg, Toast.LENGTH_LONG).show();
                     return;
                 }
 
                 PredictionResponse body = response.body();
-
-                // ── Check API-level error field ─────────────────
                 if (body.error != null) {
-                    Toast.makeText(CaptureActivity.this,
-                            "API error: " + body.error,
-                            Toast.LENGTH_LONG).show();
+                    Toast.makeText(CaptureActivity.this, body.error, Toast.LENGTH_LONG).show();
                     return;
                 }
 
-                // ── Convert ALL API items to FoodResultItems ────
                 List<PredictionResponse.FoodItem> items = body.items;
                 if (items == null || items.isEmpty()) {
                     Toast.makeText(CaptureActivity.this,
-                            "No food prediction was returned",
-                            Toast.LENGTH_SHORT).show();
+                            "No food prediction was returned", Toast.LENGTH_SHORT).show();
                     return;
                 }
 
-                ArrayList<FoodResultItem> resultItems = new ArrayList<>();
-                for (PredictionResponse.FoodItem fi : items) {
-                    double g = fi.grams    != null ? fi.grams    : 0;
-                    double c = fi.calories != null ? fi.calories : 0;
-                    double p = fi.proteinG != null ? fi.proteinG : 0;
-                    double cb = fi.carbsG  != null ? fi.carbsG   : 0;
-                    double f = fi.fatG     != null ? fi.fatG     : 0;
+                ArrayList<FoodResultItem> resultItems = toResultItems(items);
+                ArrayList<FoodResultItem> candidateItems = body.candidates != null
+                        ? toResultItems(body.candidates)
+                        : new ArrayList<>(resultItems);
 
-                    resultItems.add(new FoodResultItem(
-                            fi.name, fi.confidence, g, c, p, cb, f));
-                }
-
-                // ── Navigate to ResultActivity with all items ────
-                Intent intent = new Intent(CaptureActivity.this,
-                                           ResultActivity.class);
+                Intent intent = new Intent(CaptureActivity.this, ResultActivity.class);
                 intent.putExtra("food_items", resultItems);
+                intent.putExtra("candidate_items", candidateItems);
+                intent.putExtra("needs_confirmation", body.needsConfirmation);
+                intent.putExtra("photo_path", currentPhotoPath);
                 startActivity(intent);
             }
 
             @Override
             public void onFailure(@NonNull Call<PredictionResponse> call,
                                   @NonNull Throwable t) {
-                // ── Hide loading ────────────────────────────────
-                setLoadingState(false);
-
+                stopScanAnimation();
                 Log.e(TAG, "API call failed", t);
 
-                // ── Show a human-readable error message ─────────
                 String msg;
                 if (t instanceof SocketTimeoutException) {
                     msg = "Request timed out. Is the Flask server running?";
                 } else if (t instanceof ConnectException) {
-                    msg = "Cannot connect to server at "
-                            + ApiClient.BASE_URL
-                            + "\n\nMake sure:\n"
-                            + "• Flask server is running (python app.py)\n"
-                            + "• Emulator uses 10.0.2.2 for localhost";
+                    msg = "Cannot connect to server at " + ApiClient.BASE_URL;
                 } else if (t instanceof UnknownHostException) {
                     msg = "No internet connection. Check Wi-Fi or data.";
                 } else {
                     msg = "Network error: " + t.getMessage();
                 }
-
-                Toast.makeText(CaptureActivity.this, msg,
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(CaptureActivity.this, msg, Toast.LENGTH_LONG).show();
             }
         });
     }
 
-    // ════════════════════════════════════════════════════════════
-    //  UI HELPERS
-    // ════════════════════════════════════════════════════════════
-
-    /**
-     * Toggles the loading spinner, status text, and button states.
-     *
-     * @param loading true = show spinner + disable buttons;
-     *                false = hide spinner + re-enable buttons.
-     */
-    private void setLoadingState(boolean loading) {
-        if (loading) {
-            progressLoading.setVisibility(View.VISIBLE);
-            tvStatus.setVisibility(View.VISIBLE);
-            tvStatus.setText("Analyzing your food…");
-            btnAnalyze.setEnabled(false);
-            btnCamera.setEnabled(false);
-            btnGallery.setEnabled(false);
-        } else {
-            progressLoading.setVisibility(View.GONE);
-            tvStatus.setVisibility(View.GONE);
-            btnAnalyze.setEnabled(true);
-            btnCamera.setEnabled(true);
-            btnGallery.setEnabled(true);
+    private ArrayList<FoodResultItem> toResultItems(List<PredictionResponse.FoodItem> items) {
+        ArrayList<FoodResultItem> list = new ArrayList<>();
+        for (PredictionResponse.FoodItem fi : items) {
+            double g  = fi.grams    != null ? fi.grams    : 0;
+            double c  = fi.calories != null ? fi.calories : 0;
+            double p  = fi.proteinG != null ? fi.proteinG : 0;
+            double cb = fi.carbsG   != null ? fi.carbsG   : 0;
+            double f  = fi.fatG     != null ? fi.fatG     : 0;
+            list.add(new FoodResultItem(fi.name, fi.confidence, g, c, p, cb, f));
         }
+        return list;
     }
 }

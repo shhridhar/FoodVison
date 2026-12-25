@@ -9,6 +9,7 @@ import android.view.animation.DecelerateInterpolator;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.foodvison.R;
+import com.example.foodvison.utils.AnimHelper;
 import com.example.foodvison.utils.EdgeToEdge;
 import com.google.firebase.auth.FirebaseAuth;
 
@@ -44,6 +45,21 @@ public class SplashActivity extends AppCompatActivity {
         final View glow       = findViewById(R.id.glow);
         final View tvAppName  = findViewById(R.id.tv_app_name);
         final View tvSubtitle = findViewById(R.id.tv_subtitle);
+
+        // Respect system "remove animations" setting
+        if (!AnimHelper.areAnimationsEnabled(this)) {
+            glow.setAlpha(0.5f);
+            tvAppName.setAlpha(1f);
+            tvAppName.setTranslationY(0f);
+            tvSubtitle.setAlpha(1f);
+            tvAppName.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    navigateNext();
+                }
+            }, 400);
+            return;
+        }
 
         // ── Start animation after 300 ms ────────────────────────
         tvAppName.postDelayed(new Runnable() {

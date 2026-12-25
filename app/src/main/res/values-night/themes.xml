@@ -2,11 +2,27 @@
 <resources>
 
     <style name="Base.Theme.FoodVison" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/green_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/green_light</item>
-        <item name="colorSecondary">@color/orange_accent</item>
-        <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowBackground">@color/ds_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/ds_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="colorSurface">@color/ds_surface</item>
+        <item name="colorOnSurface">@color/ds_text_primary</item>
+        <item name="colorSurfaceVariant">@color/ds_surface_raised</item>
+        <item name="colorOnSurfaceVariant">@color/ds_text_secondary</item>
+
+        <item name="colorPrimary">@color/ds_accent_start</item>
+        <item name="colorOnPrimary">@color/ds_pill_selected_text</item>
+        <item name="colorPrimaryContainer">@color/ds_surface_raised</item>
+        <item name="colorSecondary">@color/ds_accent_end</item>
+
+        <item name="android:textColorPrimary">@color/ds_text_primary</item>
+        <item name="android:textColorSecondary">@color/ds_text_secondary</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
+
+        <item name="textInputStyle">@style/DS.TextInput</item>
+        <item name="materialButtonStyle">@style/DS.Button</item>
     </style>
 
     <style name="Theme.FoodVison" parent="Base.Theme.FoodVison" />

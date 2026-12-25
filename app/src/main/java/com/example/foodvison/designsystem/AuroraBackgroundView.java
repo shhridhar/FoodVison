@@ -2,7 +2,9 @@ package com.example.foodvison.designsystem;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
@@ -10,88 +12,92 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
 
+import com.example.foodvison.utils.AnimHelper;
+
 /**
- * AuroraBackgroundView — draws 4 large bright radial-gradient colour
- * blobs on a near-black canvas.  They drift very slowly so the
- * background feels alive without distracting the user.
- *
- * Blob colours at 30-40 % alpha so the glow is clearly visible
- * on the dark #0D0F14 background.
+ * AuroraBackgroundView — pre-renders 4 soft radial-gradient blobs into
+ * small offscreen bitmaps once and draws them with zero per-frame allocations
+ * (~30 fps cap). Respects the system "Remove animations" setting.
  */
 public class AuroraBackgroundView extends View {
 
-    // ── Blob definitions ────────────────────────────────────────
-    private static final int BLOB_COUNT = 4;
+    private static final int   BLOB_COUNT    = 4;
+    private static final int   BLOB_TEX_SIZE = 128;
+    private static final int   BG_COLOR      = 0xFF0D0F14;
+    private static final float SPEED         = 0.00018f;
+    private static final float RADIUS_FACTOR = 0.62f;
+    private static final long  FRAME_MS      = 33L; // ~30 fps for mid-range battery/smoothness
 
-    // Blob colours at ~30-40 % opacity (ARGB)
-    // Blue, Violet, Red/coral, Teal
     private static final int[] BLOB_COLORS = {
-            0x663B6CFF,   // blue    ~40 %
-            0x557A4DFF,   // violet  ~33 %
-            0x55FF4D6D,   // coral   ~33 %
-            0x4D1FC8B8    // teal    ~30 %
+            0x663B6CFF,   // blue
+            0x557A4DFF,   // violet
+            0x55FF4D6D,   // coral
+            0x4D1FC8B8    // teal
     };
 
-    // Near-black background
-    private static final int BG_COLOR = 0xFF0D0F14;
+    private final float[] cx    = { 0.15f, 0.85f, 0.70f, 0.25f };
+    private final float[] cy    = { 0.10f, 0.25f, 0.80f, 0.55f };
+    private final float[] angle = { 0.3f,  1.8f,  3.5f,  5.1f };
 
-    // Current centre positions (normalised 0-1)
-    private final float[] cx = { 0.15f, 0.85f, 0.70f, 0.25f };
-    private final float[] cy = { 0.10f, 0.25f, 0.80f, 0.55f };
+    private final Bitmap[] blobTextures = new Bitmap[BLOB_COUNT];
+    private final Paint    bitmapPaint  = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Matrix   drawMatrix   = new Matrix();
 
-    // Movement direction per blob (radians)
-    private final float[] angle = { 0.3f, 1.8f, 3.5f, 5.1f };
-
-    // Speed in normalised units per animation frame
-    private static final float SPEED = 0.00010f;
-
-    // Radius multiplier relative to view width
-    private static final float RADIUS_FACTOR = 0.60f;
-
-    private final Paint blobPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private ValueAnimator driftAnimator;
-
-    // ── Constructors ────────────────────────────────────────────
+    private long lastTickMs = 0L;
 
     public AuroraBackgroundView(Context ctx) {
         super(ctx);
         init();
     }
 
-    public AuroraBackgroundView(Context ctx, android.util.AttributeSet attrs) {
+    public AuroraBackgroundView(Context ctx, AttributeSet attrs) {
         super(ctx, attrs);
         init();
     }
 
-    public AuroraBackgroundView(Context ctx, android.util.AttributeSet attrs, int d) {
+    public AuroraBackgroundView(Context ctx, AttributeSet attrs, int d) {
         super(ctx, attrs, d);
         init();
     }
 
     private void init() {
-        // Start the slow drift animation (infinite, ~60 fps)
+        // Pre-bake each radial gradient into a 128x128 bitmap once (zero GC in onDraw)
+        float half = BLOB_TEX_SIZE / 2f;
+        Paint bakePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        for (int i = 0; i < BLOB_COUNT; i++) {
+            Bitmap bmp = Bitmap.createBitmap(
+                    BLOB_TEX_SIZE, BLOB_TEX_SIZE, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bmp);
+            bakePaint.setShader(new RadialGradient(
+                    half, half, half,
+                    BLOB_COLORS[i], 0x00000000, Shader.TileMode.CLAMP));
+            c.drawCircle(half, half, half, bakePaint);
+            blobTextures[i] = bmp;
+        }
+
         driftAnimator = ValueAnimator.ofFloat(0f, 1f);
-        driftAnimator.setDuration(20000);               // one cycle = 20 s
+        driftAnimator.setDuration(20000);
         driftAnimator.setRepeatCount(ValueAnimator.INFINITE);
         driftAnimator.setRepeatMode(ValueAnimator.RESTART);
         driftAnimator.setInterpolator(new LinearInterpolator());
         driftAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
             public void onAnimationUpdate(ValueAnimator anim) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (now - lastTickMs < FRAME_MS) return;
+                lastTickMs = now;
                 updatePositions();
                 invalidate();
             }
         });
     }
 
-    // ── Lifecycle ───────────────────────────────────────────────
-
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        if (driftAnimator != null && !driftAnimator.isStarted()) {
-            driftAnimator.start();
-        }
+        startIfAllowed();
     }
 
     @Override
@@ -102,14 +108,31 @@ public class AuroraBackgroundView extends View {
         }
     }
 
-    // ── Position update ─────────────────────────────────────────
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE) {
+            startIfAllowed();
+        } else if (driftAnimator != null) {
+            driftAnimator.cancel();
+        }
+    }
+
+    private void startIfAllowed() {
+        if (!AnimHelper.areAnimationsEnabled(getContext())) {
+            if (driftAnimator != null) driftAnimator.cancel();
+            return;
+        }
+        if (driftAnimator != null && !driftAnimator.isStarted()) {
+            driftAnimator.start();
+        }
+    }
 
     private void updatePositions() {
         for (int i = 0; i < BLOB_COUNT; i++) {
             cx[i] += (float) Math.cos(angle[i]) * SPEED;
             cy[i] += (float) Math.sin(angle[i]) * SPEED;
 
-            // Bounce softly when a blob drifts near the edge
             if (cx[i] < -0.1f || cx[i] > 1.1f) {
                 angle[i] = (float) (Math.PI - angle[i]);
             }
@@ -119,8 +142,6 @@ public class AuroraBackgroundView extends View {
         }
     }
 
-    // ── Drawing ─────────────────────────────────────────────────
-
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
@@ -129,25 +150,19 @@ public class AuroraBackgroundView extends View {
         int h = getHeight();
         if (w == 0 || h == 0) return;
 
-        // Fill the dark background
         canvas.drawColor(BG_COLOR);
 
-        float radius = w * RADIUS_FACTOR;
+        float diameter = w * RADIUS_FACTOR * 2f;
+        float scale = diameter / BLOB_TEX_SIZE;
+        float halfScaled = diameter / 2f;
 
-        // Draw each blob as a radial gradient circle
         for (int i = 0; i < BLOB_COUNT; i++) {
-            float px = cx[i] * w;
-            float py = cy[i] * h;
-
-            // Radial gradient: blob colour at centre → transparent at edge
-            RadialGradient gradient = new RadialGradient(
-                    px, py, radius,
-                    BLOB_COLORS[i],    // centre (30-40 % alpha)
-                    0x00000000,        // edge: fully transparent
-                    Shader.TileMode.CLAMP
-            );
-            blobPaint.setShader(gradient);
-            canvas.drawCircle(px, py, radius, blobPaint);
+            Bitmap bmp = blobTextures[i];
+            if (bmp == null) continue;
+            drawMatrix.reset();
+            drawMatrix.postScale(scale, scale);
+            drawMatrix.postTranslate(cx[i] * w - halfScaled, cy[i] * h - halfScaled);
+            canvas.drawBitmap(bmp, drawMatrix, bitmapPaint);
         }
     }
 }

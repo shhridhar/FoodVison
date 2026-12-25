@@ -21,6 +21,8 @@ import com.example.foodvison.designsystem.FloatingBottomNav;
 import com.example.foodvison.fragments.DashboardFragment;
 import com.example.foodvison.fragments.HistoryFragment;
 import com.example.foodvison.fragments.ProfileFragment;
+import com.example.foodvison.fragments.StatsFragment;
+import com.example.foodvison.utils.EdgeToEdge;
 import com.example.foodvison.utils.NotificationHelper;
 
 /**
@@ -50,14 +52,18 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // ── Edge-to-edge ────────────────────────────────────────
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        // ── Edge-to-edge with dark bars + light icons ───────────
+        EdgeToEdge.configureSystemBars(this);
 
         setContentView(R.layout.activity_main);
 
-        // ── Apply window insets ─────────────────────────────────
+        // ── Set up the floating bottom nav ──────────────────────
+        floatingNav = findViewById(R.id.floating_nav);
+
+        // ── Apply window insets (top bar + nav bar clearance) ───
         final android.view.View fragmentContainer =
                 findViewById(R.id.fragment_container);
+        final float dp = getResources().getDisplayMetrics().density;
         ViewCompat.setOnApplyWindowInsetsListener(
                 fragmentContainer,
                 new androidx.core.view.OnApplyWindowInsetsListener() {
@@ -68,8 +74,12 @@ public class MainActivity extends AppCompatActivity {
                             @NonNull WindowInsetsCompat insets) {
                         Insets bars = insets.getInsets(
                                 WindowInsetsCompat.Type.systemBars());
-                        // Top padding = status bar height
-                        v.setPadding(0, bars.top, 0, 0);
+                        v.setPadding(bars.left, bars.top, bars.right, 0);
+                        if (floatingNav != null) {
+                            int padH = (int) (16 * dp);
+                            int padB = bars.bottom + (int) (16 * dp);
+                            floatingNav.setPadding(padH, 0, padH, padB);
+                        }
                         return insets;
                     }
                 });
@@ -86,9 +96,6 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        // ── Set up the floating bottom nav ──────────────────────
-        floatingNav = findViewById(R.id.floating_nav);
-
         // Icon taps → swap fragment
         floatingNav.setOnNavItemSelectedListener(
                 new FloatingBottomNav.OnNavItemSelectedListener() {
@@ -98,7 +105,7 @@ public class MainActivity extends AppCompatActivity {
                 switch (index) {
                     case 0: selected = new DashboardFragment(); break;
                     case 1: selected = new HistoryFragment();   break;
-                    case 2: selected = new HistoryFragment();   break; // Stats → History
+                    case 2: selected = new StatsFragment();     break;
                     case 3: selected = new ProfileFragment();   break;
                 }
                 if (selected != null) {
@@ -122,12 +129,27 @@ public class MainActivity extends AppCompatActivity {
 
         // Show Dashboard by default
         if (savedInstanceState == null) {
+            openTab(0);
+        }
+    }
+
+    /** Switches the active bottom-nav tab and fragment cleanly. */
+    public void openTab(int index) {
+        Fragment selected = null;
+        switch (index) {
+            case 0: selected = new DashboardFragment(); break;
+            case 1: selected = new HistoryFragment();   break;
+            case 2: selected = new StatsFragment();     break;
+            case 3: selected = new ProfileFragment();   break;
+        }
+        if (selected != null) {
             getSupportFragmentManager()
                     .beginTransaction()
-                    .replace(R.id.fragment_container,
-                            new DashboardFragment())
+                    .replace(R.id.fragment_container, selected)
                     .commit();
-            floatingNav.setActiveIndex(0);
+            if (floatingNav != null) {
+                floatingNav.setActiveIndex(index);
+            }
         }
     }
 }

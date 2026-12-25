@@ -1,100 +1,204 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Capture screen — dark glassmorphic redesign.
-     IDs preserved: toolbar, iv_preview, progress_loading,
-     tv_status, btn_take_photo, btn_gallery, btn_analyze -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    Scan screen — full-screen CameraX preview, floating glass top bar (back, flash),
+    accent-blue viewfinder corner brackets, glowing shutter button + gallery shortcut,
+    and post-capture shrinking photo + sweeping blue scan line + rotating micro-copy.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/background">
 
-    <!-- Dark toolbar -->
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <!-- 1. Full-screen live CameraX preview -->
+    <androidx.camera.view.PreviewView
+        android:id="@+id/preview_view"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/ds_surface"
-        app:title="@string/capture_title"
-        app:titleTextColor="@color/ds_text_primary"
-        app:navigationIcon="?attr/homeAsUpIndicator"
-        app:navigationIconTint="@color/ds_text_primary" />
+        android:layout_height="match_parent" />
 
-    <!-- Content below toolbar -->
+    <!-- Subtle top/bottom scrims for contrast over camera feed -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="130dp"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_dark_image"
+        android:alpha="0.35" />
+
+    <!-- 2. Accent-blue rounded viewfinder corner brackets -->
+    <ImageView
+        android:id="@+id/viewfinder_brackets"
+        android:layout_width="260dp"
+        android:layout_height="260dp"
+        android:layout_gravity="center"
+        android:src="@drawable/bg_viewfinder_brackets"
+        android:contentDescription="Viewfinder" />
+
+    <!-- 3. Floating Glass Top Bar (back + title + flash) -->
+    <com.example.foodvison.designsystem.GlassPanel
+        android:id="@+id/top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Back"
+                android:src="@drawable/ic_back_ds"
+                android:scaleType="centerInside" />
+
+            <TextView
+                style="@style/DS.Text.CardTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Scan Food" />
+
+            <ImageButton
+                android:id="@+id/btn_flash"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Flash"
+                android:src="@drawable/ic_flash_off_ds"
+                android:scaleType="centerInside" />
+        </LinearLayout>
+    </com.example.foodvison.designsystem.GlassPanel>
+
+    <!-- 4. Bottom Camera Controls: gallery shortcut + glowing shutter button -->
     <LinearLayout
+        android:id="@+id/bottom_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:paddingBottom="28dp">
+
+        <!-- Gallery shortcut -->
+        <ImageButton
+            android:id="@+id/btn_gallery"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_settings_circle"
+            android:contentDescription="@string/btn_gallery"
+            android:padding="13dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_gallery_ds" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Large round shutter button with soft blue glow -->
+        <ImageButton
+            android:id="@+id/btn_take_photo"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:background="@null"
+            android:contentDescription="@string/btn_take_photo"
+            android:scaleType="centerInside"
+            android:src="@drawable/bg_shutter_button" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Symmetrical spacer -->
+        <View
+            android:layout_width="52dp"
+            android:layout_height="52dp" />
+    </LinearLayout>
+
+    <!-- 5. Post-capture Scanning State Overlay (no plain spinner) -->
+    <FrameLayout
+        android:id="@+id/scanning_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:background="@color/ds_scrim_dark"
+        android:visibility="gone">
 
-        <!-- Photo preview with rounded dark frame -->
-        <ImageView
-            android:id="@+id/iv_preview"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/bg_dark_image"
-            android:contentDescription="@string/photo_placeholder"
-            android:scaleType="centerCrop"
-            android:clipToOutline="true" />
-
-        <!-- Loading spinner (hidden by default) -->
-        <ProgressBar
-            android:id="@+id/progress_loading"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginBottom="8dp"
-            android:indeterminateTint="@color/ds_accent_start"
-            android:visibility="gone" />
-
-        <!-- Status text -->
-        <TextView
-            android:id="@+id/tv_status"
-            style="@style/DS.Text.Caption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:textColor="@color/ds_accent_start"
-            android:visibility="gone" />
-
-        <!-- Camera + Gallery side by side -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_take_photo"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="4dp"
-                android:text="@string/btn_take_photo"
-                app:icon="@drawable/ic_camera"
-                app:iconGravity="textStart"
-                android:textSize="14sp" />
+            <!-- Soft glow + rounded photo frame + sweeping scan line -->
+            <FrameLayout
+                android:layout_width="300dp"
+                android:layout_height="300dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_gallery"
-                style="@style/DS.Button.Tonal"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:layout_marginStart="4dp"
-                android:text="@string/btn_gallery"
-                android:textSize="14sp" />
+                <!-- Ambient soft blue glow behind photo -->
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/bg_splash_glow"
+                    android:contentDescription="Glow" />
+
+                <!-- Shrinking rounded frame -->
+                <FrameLayout
+                    android:id="@+id/scan_frame"
+                    android:layout_width="256dp"
+                    android:layout_height="256dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_scan_frame"
+                    android:clipToOutline="true"
+                    android:padding="2dp">
+
+                    <ImageView
+                        android:id="@+id/iv_preview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/photo_placeholder"
+                        android:scaleType="centerCrop" />
+
+                    <!-- Blue scanning line sweeping over the image -->
+                    <View
+                        android:id="@+id/scan_line"
+                        android:layout_width="match_parent"
+                        android:layout_height="4dp"
+                        android:background="@drawable/bg_scan_line" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <!-- Rotating micro-copy ("Reading the plate...", "Counting the carbs...") -->
+            <TextView
+                android:id="@+id/tv_status"
+                style="@style/DS.Text.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Reading the plate..."
+                android:textColor="@color/ds_accent_start" />
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Analyzing dish &amp; nutrition" />
         </LinearLayout>
+    </FrameLayout>
 
-        <!-- Analyze button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_analyze"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:enabled="false"
-            android:text="@string/btn_analyze"
-            android:textSize="16sp" />
-    </LinearLayout>
-</LinearLayout>
+</FrameLayout>

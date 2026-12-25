@@ -1,0 +1,51 @@
+food_name,label,serving_g,calories_per_100g,protein_per_100g,carbs_per_100g,fat_per_100g,source
+Apple Pie,apple_pie,150.0,237.0,2.4,34.0,11.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Bread Pudding,bread_pudding,180.0,230.0,5.5,38.0,7.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Caesar Salad,caesar_salad,200.0,127.0,7.0,7.0,8.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Chicken Curry,chicken_curry,250.0,131.0,10.0,7.0,7.0,IFCT 2017 / to verify
+Chicken Wings,chicken_wings,150.0,203.0,18.0,6.0,12.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Chocolate Cake,chocolate_cake,100.0,371.0,5.0,50.0,17.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Cup Cakes,cup_cakes,80.0,305.0,3.5,47.0,12.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Donuts,donuts,70.0,421.0,5.0,50.0,22.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+French Fries,french_fries,150.0,312.0,3.4,41.0,15.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Fried Calamari,fried_calamari,150.0,175.0,15.0,8.0,9.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Fried Rice,fried_rice,200.0,163.0,4.3,25.7,5.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Garlic Bread,garlic_bread,100.0,350.0,8.0,42.0,16.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Greek Salad,greek_salad,200.0,90.0,4.0,6.0,6.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Grilled Salmon,grilled_salmon,180.0,208.0,22.0,0.0,13.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Hamburger,hamburger,200.0,254.0,17.0,24.0,10.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Hot Dog,hot_dog,150.0,290.0,10.4,24.0,17.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Ice Cream,ice_cream,100.0,207.0,3.5,24.0,11.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Macaroni And Cheese,macaroni_and_cheese,250.0,164.0,6.5,17.0,8.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Omelette,omelette,150.0,154.0,11.0,1.6,12.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Pancakes,pancakes,150.0,227.0,6.4,35.0,7.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Pizza,pizza,200.0,266.0,11.0,33.0,10.5,estimate / to verify (place USDA CSV in backend/data/usda/)
+Samosa,samosa,100.0,267.0,5.3,30.0,14.0,IFCT 2017 / to verify
+Spaghetti Bolognese,spaghetti_bolognese,300.0,128.0,7.0,13.0,5.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Steak,steak,200.0,271.0,26.0,0.0,18.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Sushi,sushi,150.0,143.0,6.0,25.0,2.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Tacos,tacos,150.0,226.0,9.0,20.0,12.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Waffles,waffles,150.0,291.0,7.5,33.0,15.0,estimate / to verify (place USDA CSV in backend/data/usda/)
+Idli,idli,120.0,121.0,4.0,24.0,1.0,IFCT 2017 / to verify
+Dosa,dosa,150.0,167.0,4.0,27.0,4.8,IFCT 2017 / to verify
+Chapati,chapati,40.0,244.0,8.0,44.0,4.0,IFCT 2017 / to verify
+Roti,roti,40.0,244.0,8.0,44.0,4.0,IFCT 2017 / to verify
+Dal Tadka,dal_tadka,200.0,111.0,7.0,15.0,2.5,IFCT 2017 / to verify
+Dal Makhani,dal_makhani,200.0,125.0,6.0,14.0,5.0,IFCT 2017 / to verify
+Rajma,rajma,200.0,126.0,8.0,20.0,1.5,IFCT 2017 / to verify
+Biryani,biryani,300.0,146.0,6.2,18.5,5.2,IFCT 2017 / to verify
+Paneer Tikka,paneer_tikka,150.0,272.0,18.0,5.0,20.0,IFCT 2017 / to verify
+Palak Paneer,palak_paneer,200.0,146.0,8.0,6.0,10.0,IFCT 2017 / to verify
+Kadai Paneer,kadai_paneer,200.0,181.0,10.0,6.0,13.0,IFCT 2017 / to verify
+Paneer Butter Masala,paneer_butter_masala,200.0,176.0,9.0,8.0,12.0,IFCT 2017 / to verify
+Poha,poha,200.0,131.0,3.0,23.0,3.0,IFCT 2017 / to verify
+Upma,upma,200.0,133.0,4.0,18.0,5.0,IFCT 2017 / to verify
+Chole Bhature,chole_bhature,250.0,274.0,7.5,34.0,12.0,IFCT 2017 / to verify
+Butter Chicken,butter_chicken,250.0,153.0,12.0,6.0,9.0,IFCT 2017 / to verify
+Pav Bhaji,pav_bhaji,300.0,133.0,4.0,18.0,5.0,IFCT 2017 / to verify
+Vada Pav,vada_pav,150.0,256.0,5.0,32.0,12.0,IFCT 2017 / to verify
+Pani Puri,pani_puri,120.0,228.0,4.0,35.0,8.0,IFCT 2017 / to verify
+Medu Vada,medu_vada,100.0,263.0,7.5,29.0,13.0,IFCT 2017 / to verify
+Aloo Paratha,aloo_paratha,120.0,279.0,6.0,40.0,10.5,IFCT 2017 / to verify
+Khichdi,khichdi,250.0,98.0,4.0,16.0,2.0,IFCT 2017 / to verify
+Gulab Jamun,gulab_jamun,100.0,322.0,3.5,50.0,12.0,IFCT 2017 / to verify

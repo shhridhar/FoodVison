@@ -109,7 +109,7 @@
                         android:valueTo="5000"
                         app:thumbColor="@color/ds_accent_start"
                         app:trackColorActive="@color/ds_accent_start"
-                        app:trackColorInactive="#FF2A2E38"
+                        app:trackColorInactive="@color/ds_track_bg"
                         app:labelBehavior="gone" />
 
                     <!-- Hidden EditText keeps the existing ID for Firebase -->
@@ -164,7 +164,7 @@
                         android:valueTo="300"
                         app:thumbColor="@color/ds_accent_start"
                         app:trackColorActive="@color/ds_accent_start"
-                        app:trackColorInactive="#FF2A2E38"
+                        app:trackColorInactive="@color/ds_track_bg"
                         app:labelBehavior="gone" />
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -224,9 +224,9 @@
                         android:value="250"
                         android:valueFrom="50"
                         android:valueTo="600"
-                        app:thumbColor="#FF3ED16B"
-                        app:trackColorActive="#FF3ED16B"
-                        app:trackColorInactive="#FF2A2E38"
+                        app:thumbColor="@color/ds_success"
+                        app:trackColorActive="@color/ds_success"
+                        app:trackColorInactive="@color/ds_track_bg"
                         app:labelBehavior="gone" />
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -278,9 +278,9 @@
                         android:value="65"
                         android:valueFrom="10"
                         android:valueTo="200"
-                        app:thumbColor="#FFFF6B6B"
-                        app:trackColorActive="#FFFF6B6B"
-                        app:trackColorInactive="#FF2A2E38"
+                        app:thumbColor="@color/ds_danger"
+                        app:trackColorActive="@color/ds_danger"
+                        app:trackColorInactive="@color/ds_track_bg"
                         app:labelBehavior="gone" />
 
                     <com.google.android.material.textfield.TextInputEditText

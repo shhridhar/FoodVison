@@ -1,124 +1,331 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Profile fragment — dark glassmorphic redesign.
-     IDs preserved: tv_name, tv_email, tv_cal_target, tv_protein_target,
-     tv_carbs_target, tv_fat_target, btn_edit_targets, btn_logout -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Profile screen — avatar with orange ring, 2x2 number-tile target sliders,
+     notification settings toggle, and logout -->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="24dp"
     android:clipToPadding="false"
-    android:paddingBottom="100dp">
+    android:fillViewport="true"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="108dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingTop="18dp">
 
-        <!-- Profile icon (tinted blue) -->
+        <!-- Avatar with thin orange ring -->
         <ImageView
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="8dp"
-            android:contentDescription="Profile"
-            android:src="@drawable/ic_profile"
-            app:tint="@color/ds_accent_start" />
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_avatar_ring"
+            android:padding="16dp"
+            android:src="@drawable/ic_person_ds"
+            app:tint="@color/ds_text_primary"
+            android:contentDescription="Profile avatar"
+            android:scaleType="centerInside" />
 
-        <!-- User name -->
         <TextView
             android:id="@+id/tv_name"
             style="@style/DS.Text.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Student User" />
+            android:text="Student User"
+            android:textSize="22sp" />
 
-        <!-- User email -->
         <TextView
             android:id="@+id/tv_email"
             style="@style/DS.Text.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="20dp"
             android:text="student@example.com" />
 
-        <!-- Daily targets glass card -->
+        <!-- Section header -->
+        <TextView
+            style="@style/DS.Text.SectionHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:text="Daily Targets" />
+
+        <!-- ═══ Row 1: Calories + Protein number-tile sliders ═══ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_number_tile"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:text="CALORIES" />
+
+                <TextView
+                    android:id="@+id/tv_cal_target"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:text="2000"
+                    android:textColor="@color/ds_text_primary"
+                    android:textSize="28sp" />
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="kcal" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slider_calories"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:stepSize="50"
+                    android:value="2000"
+                    android:valueFrom="500"
+                    android:valueTo="5000"
+                    app:thumbColor="@color/ds_accent_start"
+                    app:trackColorActive="@color/ds_accent_start"
+                    app:trackColorInactive="@color/ds_surface_raised"
+                    app:labelBehavior="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/bg_number_tile"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:text="PROTEIN" />
+
+                <TextView
+                    android:id="@+id/tv_protein_target"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:text="60"
+                    android:textColor="@color/ds_text_primary"
+                    android:textSize="28sp" />
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="grams" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slider_protein"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:stepSize="5"
+                    android:value="60"
+                    android:valueFrom="10"
+                    android:valueTo="300"
+                    app:thumbColor="@color/ds_accent_start"
+                    app:trackColorActive="@color/ds_accent_start"
+                    app:trackColorInactive="@color/ds_surface_raised"
+                    app:labelBehavior="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ═══ Row 2: Carbs + Fat number-tile sliders ═══ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_number_tile"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:text="CARBS" />
+
+                <TextView
+                    android:id="@+id/tv_carbs_target"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:text="250"
+                    android:textColor="@color/ds_text_primary"
+                    android:textSize="28sp" />
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="grams" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slider_carbs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:stepSize="10"
+                    android:value="250"
+                    android:valueFrom="50"
+                    android:valueTo="600"
+                    app:thumbColor="@color/ds_success"
+                    app:trackColorActive="@color/ds_success"
+                    app:trackColorInactive="@color/ds_surface_raised"
+                    app:labelBehavior="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/bg_number_tile"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:text="FAT" />
+
+                <TextView
+                    android:id="@+id/tv_fat_target"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/plus_jakarta_sans_bold"
+                    android:text="65"
+                    android:textColor="@color/ds_text_primary"
+                    android:textSize="28sp" />
+
+                <TextView
+                    style="@style/DS.Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="grams" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slider_fat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:stepSize="5"
+                    android:value="65"
+                    android:valueFrom="10"
+                    android:valueTo="200"
+                    app:thumbColor="@color/ds_danger"
+                    app:trackColorActive="@color/ds_danger"
+                    app:trackColorInactive="@color/ds_surface_raised"
+                    app:labelBehavior="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Save Targets gradient button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_edit_targets"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_gradient_button"
+            android:text="Save Targets"
+            android:textColor="@color/ds_pill_selected_text"
+            android:textSize="15sp"
+            app:backgroundTint="@null" />
+
+        <!-- Notification Settings GlassPanel -->
         <com.example.foodvison.designsystem.GlassPanel
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp">
+            android:layout_marginBottom="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="16dp">
 
-                <TextView
-                    style="@style/DS.Text.SectionHeader"
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_marginEnd="12dp"
+                    android:src="@drawable/ic_bell_ds"
+                    app:tint="@color/ds_accent_start"
+                    android:contentDescription="Notifications" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/DS.Text.CardTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Diet Limit Alerts" />
+
+                    <TextView
+                        android:id="@+id/tv_notif_subtitle"
+                        style="@style/DS.Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Alert at 90% and 100% of daily target" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_notifications"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:text="Daily Targets" />
-
-                <TextView
-                    android:id="@+id/tv_cal_target"
-                    style="@style/DS.Text.Body"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="6dp"
-                    android:text="Calories: 2000 kcal"
-                    android:textColor="@color/progress_calories" />
-
-                <TextView
-                    android:id="@+id/tv_protein_target"
-                    style="@style/DS.Text.Body"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="6dp"
-                    android:text="Protein: 60 g"
-                    android:textColor="@color/progress_protein" />
-
-                <TextView
-                    android:id="@+id/tv_carbs_target"
-                    style="@style/DS.Text.Body"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="6dp"
-                    android:text="Carbs: 250 g"
-                    android:textColor="@color/progress_carbs" />
-
-                <TextView
-                    android:id="@+id/tv_fat_target"
-                    style="@style/DS.Text.Body"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Fat: 65 g"
-                    android:textColor="@color/progress_fat" />
-
+                    android:checked="true" />
             </LinearLayout>
         </com.example.foodvison.designsystem.GlassPanel>
-
-        <!-- Edit Targets (filled button) -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_edit_targets"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/btn_edit_targets"
-            android:textSize="16sp" />
 
         <!-- Logout (outlined danger button) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_logout"
             style="@style/DS.Button.Outlined"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
             android:text="@string/btn_logout"
-            android:textColor="@color/progress_fat"
-            android:textSize="16sp"
-            app:strokeColor="@color/progress_fat" />
+            android:textColor="@color/ds_danger"
+            android:textSize="15sp"
+            app:strokeColor="@color/ds_danger" />
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

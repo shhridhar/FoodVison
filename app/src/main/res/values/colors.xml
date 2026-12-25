@@ -1,33 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ══════════════════════════════════════════════════════════
-     FoodVision — Dark Glassmorphic colour palette.
-     Existing names are remapped to the dark design-system values
-     so every old layout reference automatically picks up the
-     dark theme without individual edits.
-     ══════════════════════════════════════════════════════════ -->
+<!-- Legacy color keys mapped directly to design-system tokens -->
 <resources>
+    <color name="green_primary">@color/ds_accent_start</color>
+    <color name="green_primary_dark">@color/ds_accent_end</color>
+    <color name="green_light">@color/ds_surface_raised</color>
+    <color name="green_dark">@color/ds_accent_start</color>
+    <color name="orange_accent">@color/ds_warning</color>
 
-    <!-- Primary accent (was green, now blue gradient start) -->
-    <color name="green_primary">#FF4F8BFF</color>
-    <color name="green_primary_dark">#FF2F5BFF</color>
-    <color name="green_light">#FF1E222B</color>      <!-- surface-raised -->
-    <color name="green_dark">#FF4F8BFF</color>
-
-    <!-- Accent (kept warm for highlights) -->
-    <color name="orange_accent">#FFFF9A2E</color>
-
-    <!-- Neutrals — now dark-first -->
-    <color name="white">#FFFFFFFF</color>
+    <color name="white">@color/ds_pill_selected_text</color>
     <color name="black">#FF000000</color>
-    <color name="text_primary">#FFF1F3F7</color>
-    <color name="text_secondary">#FF6F7683</color>
-    <color name="background">#FF0D0F14</color>
-    <color name="card_background">#FF171A21</color>
+    <color name="text_primary">@color/ds_text_primary</color>
+    <color name="text_secondary">@color/ds_text_secondary</color>
+    <color name="background">@color/ds_bg</color>
+    <color name="card_background">@color/ds_surface</color>
 
-    <!-- Nutrient-specific colours (bright on dark background) -->
-    <color name="progress_calories">#FFFF9A2E</color>  <!-- orange -->
-    <color name="progress_protein">#FF4F8BFF</color>   <!-- blue  -->
-    <color name="progress_carbs">#FF3ED16B</color>      <!-- green -->
-    <color name="progress_fat">#FFFF3B5C</color>        <!-- red   -->
-
+    <color name="progress_calories">@color/ds_warning</color>
+    <color name="progress_protein">@color/ds_accent_start</color>
+    <color name="progress_carbs">@color/ds_success</color>
+    <color name="progress_fat">@color/ds_danger</color>
 </resources>

@@ -61,7 +61,7 @@ public class FloatingBottomNav extends FrameLayout {
     private static final int[] NAV_ICONS = {
             R.drawable.ic_home_ds,
             R.drawable.ic_clock_ds,
-            R.drawable.ic_bell_ds,
+            R.drawable.ic_stats_ds,
             R.drawable.ic_person_ds
     };
 

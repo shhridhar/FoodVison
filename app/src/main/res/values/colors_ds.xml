@@ -8,6 +8,9 @@
     <color name="ds_bg">#FF0D0F14</color>
     <color name="ds_surface">#FF171A21</color>
     <color name="ds_surface_raised">#FF1E222B</color>
+    <color name="ds_track_bg">#FF2A2E38</color>
+    <color name="ds_scrim_dark">#E60D0F14</color>
+    <color name="ds_photo_bg">#FF12151C</color>
     <color name="ds_border_light">#0FFFFFFF</color>          <!-- rgba(255,255,255,0.06) -->
 
     <!-- Text -->

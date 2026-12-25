@@ -1,0 +1,26 @@
+food_name,label,serving_g,calories_per_100g,protein_per_100g,carbs_per_100g,fat_per_100g,source
+Idli,idli,120,121,4.0,24.0,1.0,IFCT 2017 / to verify
+Dosa,dosa,150,167,4.0,27.0,4.8,IFCT 2017 / to verify
+Chapati,chapati,40,244,8.0,44.0,4.0,IFCT 2017 / to verify
+Roti,roti,40,244,8.0,44.0,4.0,IFCT 2017 / to verify
+Dal Tadka,dal_tadka,200,111,7.0,15.0,2.5,IFCT 2017 / to verify
+Dal Makhani,dal_makhani,200,125,6.0,14.0,5.0,IFCT 2017 / to verify
+Rajma,rajma,200,126,8.0,20.0,1.5,IFCT 2017 / to verify
+Biryani,biryani,300,146,6.2,18.5,5.2,IFCT 2017 / to verify
+Paneer Tikka,paneer_tikka,150,272,18.0,5.0,20.0,IFCT 2017 / to verify
+Palak Paneer,palak_paneer,200,146,8.0,6.0,10.0,IFCT 2017 / to verify
+Kadai Paneer,kadai_paneer,200,181,10.0,6.0,13.0,IFCT 2017 / to verify
+Paneer Butter Masala,paneer_butter_masala,200,176,9.0,8.0,12.0,IFCT 2017 / to verify
+Samosa,samosa,100,267,5.3,30.0,14.0,IFCT 2017 / to verify
+Poha,poha,200,131,3.0,23.0,3.0,IFCT 2017 / to verify
+Upma,upma,200,133,4.0,18.0,5.0,IFCT 2017 / to verify
+Chole Bhature,chole_bhature,250,274,7.5,34.0,12.0,IFCT 2017 / to verify
+Butter Chicken,butter_chicken,250,153,12.0,6.0,9.0,IFCT 2017 / to verify
+Chicken Curry,chicken_curry,250,131,10.0,7.0,7.0,IFCT 2017 / to verify
+Pav Bhaji,pav_bhaji,300,133,4.0,18.0,5.0,IFCT 2017 / to verify
+Vada Pav,vada_pav,150,256,5.0,32.0,12.0,IFCT 2017 / to verify
+Pani Puri,pani_puri,120,228,4.0,35.0,8.0,IFCT 2017 / to verify
+Medu Vada,medu_vada,100,263,7.5,29.0,13.0,IFCT 2017 / to verify
+Aloo Paratha,aloo_paratha,120,279,6.0,40.0,10.5,IFCT 2017 / to verify
+Khichdi,khichdi,250,98,4.0,16.0,2.0,IFCT 2017 / to verify
+Gulab Jamun,gulab_jamun,100,322,3.5,50.0,12.0,IFCT 2017 / to verify

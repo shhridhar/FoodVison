@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded accent-blue viewfinder corner brackets -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="260dp"
+    android:height="260dp"
+    android:viewportWidth="260"
+    android:viewportHeight="260">
+
+    <!-- Top-left corner -->
+    <path
+        android:strokeColor="#FF4F8BFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6,42 L6,22 Q6,6 22,6 L42,6" />
+
+    <!-- Top-right corner -->
+    <path
+        android:strokeColor="#FF4F8BFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M218,6 L238,6 Q254,6 254,22 L254,42" />
+
+    <!-- Bottom-left corner -->
+    <path
+        android:strokeColor="#FF4F8BFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6,218 L6,238 Q6,254 22,254 L42,254" />
+
+    <!-- Bottom-right corner -->
+    <path
+        android:strokeColor="#FF4F8BFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M218,254 L238,254 Q254,254 254,238 L254,218" />
+
+</vector>

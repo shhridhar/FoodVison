@@ -1,26 +1,37 @@
 package com.example.foodvison.fragments;
 
+import android.animation.ValueAnimator;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.foodvison.R;
 import com.example.foodvison.activities.CaptureActivity;
+import com.example.foodvison.activities.MainActivity;
 import com.example.foodvison.activities.MealDetailActivity;
-import com.example.foodvison.adapters.MealAdapter;
+import com.example.foodvison.activities.ResultActivity;
+import com.example.foodvison.activities.SetTargetsActivity;
+import com.example.foodvison.adapters.HomeMealAdapter;
+import com.example.foodvison.designsystem.WeekSelector;
+import com.example.foodvison.models.HomeMealCard;
 import com.example.foodvison.models.Meal;
+import com.example.foodvison.utils.AnimHelper;
+import com.example.foodvison.utils.MealParseHelper;
 import com.example.foodvison.utils.NotificationHelper;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
@@ -35,58 +46,138 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * DashboardFragment — first tab: today's nutrient summary + meals list.
- *
- * Redesigned layout:
- *   - Header: avatar, greeting, user name, settings button
- *   - Glass panel: calorie headline + 3 slim progress bars
- *   - SoftCard empty state or RecyclerView of today's meals
- *
- * No FAB here — the centre button in FloatingBottomNav handles capture.
+ * DashboardFragment — Home screen with header, glass search bar,
+ * horizontal Meals carousel (Breakfast, Lunch, Dinner, Snacks), and
+ * pinned GlassBottomSheet ("Today's progress") with WeekSelector & macro bars.
  */
 public class DashboardFragment extends Fragment {
 
     private static final String TAG = "DashboardFragment";
 
-    // Today's eaten totals
-    private int eatenCal  = 0;
-    private int eatenProt = 0;
-    private int eatenCarb = 0;
-    private int eatenFat  = 0;
-
     // Firebase
     private FirebaseAuth      firebaseAuth;
     private FirebaseFirestore firestore;
 
-    // Today's meals
-    private List<Meal>    todayMealList;
-    private MealAdapter   mealAdapter;
-    private RecyclerView  rvTodayMeals;
-    private View          tvNoMeals;  // SoftCard (View, not TextView)
+    // Views
+    private WeekSelector    weekSelector;
+    private RecyclerView    rvTodayMeals;
+    private View            tvNoMeals;
+    private View            progressSheet;
+    private TextView        tvProgressSection;
+    private TextView        tvCalHeadline, tvCalSubtitle, tvCalStatus;
+    private ProgressBar     progProt, progCarb, progFat;
+    private TextView        tvProtVal, tvCarbVal, tvFatVal;
+    private TextView        tvProtStatus, tvCarbStatus, tvFatStatus;
+
+    // Carousel data
+    private final List<HomeMealCard> mealCards = new ArrayList<>();
+    private HomeMealAdapter          homeMealAdapter;
+
+    // Week data keyed by "yyyy-MM-dd"
+    private final Map<String, DaySummary> weekMap = new HashMap<>();
+    private final Map<Meal, Integer>      itemCountByMeal = new HashMap<>();
+
+    // Daily targets (loaded from Firestore users/{uid})
+    private int targetCal  = 2000;
+    private int targetProt = 60;
+    private int targetCarb = 250;
+    private int targetFat  = 65;
+
+    // Currently shown animated values (so day switching animates from old -> new)
+    private int displayedCal  = 0;
+    private int displayedProt = 0;
+    private int displayedCarb = 0;
+    private int displayedFat  = 0;
+    private int selectedDayIndex = -1;
+    private boolean hasPlayedSheetEntrance = false;
+
+    /** Holds totals and meals list for one calendar day. */
+    private static class DaySummary {
+        int cal = 0, prot = 0, carb = 0, fat = 0;
+        final List<Meal> meals = new ArrayList<>();
+    }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_dashboard,
-                                     container, false);
+        View view = inflater.inflate(R.layout.fragment_dashboard, container, false);
 
-        // ── Greeting text ───────────────────────────────────────
+        if (savedInstanceState != null) {
+            selectedDayIndex = savedInstanceState.getInt("selected_day", -1);
+            hasPlayedSheetEntrance = true;
+        }
+
+        bindViews(view);
+        initFirebase();
+        setupCarousel();
+        setupWeekSelector();
+        setupClicks(view);
+        loadUserName(view);
+
+        // Slide-up entrance for the progress sheet (respects system remove-animations)
+        if (!hasPlayedSheetEntrance && progressSheet != null
+                && AnimHelper.areAnimationsEnabled(getContext())) {
+            hasPlayedSheetEntrance = true;
+            progressSheet.setAlpha(0f);
+            progressSheet.setTranslationY(140f);
+            progressSheet.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(420L)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+        }
+
+        loadWeekMealsAndTargets();
+        return view;
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("selected_day", selectedDayIndex);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (getView() != null) {
+            loadWeekMealsAndTargets();
+        }
+    }
+
+    private void bindViews(View view) {
         TextView tvDate = view.findViewById(R.id.tv_date);
-        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        String greeting;
-        if (hour < 12)      greeting = "Good morning ☀️";
-        else if (hour < 17) greeting = "Good afternoon 👋";
-        else                greeting = "Good evening 🌙";
-        tvDate.setText(greeting);
+        tvDate.setText("Good day");
 
-        // ── Firebase instances ──────────────────────────────────
+        weekSelector      = view.findViewById(R.id.week_selector);
+        rvTodayMeals      = view.findViewById(R.id.rv_today_meals);
+        tvNoMeals         = view.findViewById(R.id.tv_no_meals);
+        progressSheet     = view.findViewById(R.id.progress_sheet);
+        tvProgressSection = view.findViewById(R.id.tv_progress_section);
+        tvCalHeadline     = view.findViewById(R.id.tv_cal_headline);
+        tvCalSubtitle     = view.findViewById(R.id.tv_cal_subtitle);
+        tvCalStatus       = view.findViewById(R.id.tv_cal_status);
+        progProt          = view.findViewById(R.id.progress_protein);
+        progCarb          = view.findViewById(R.id.progress_carbs);
+        progFat           = view.findViewById(R.id.progress_fat);
+        tvProtVal         = view.findViewById(R.id.tv_protein_val);
+        tvCarbVal         = view.findViewById(R.id.tv_carbs_val);
+        tvFatVal          = view.findViewById(R.id.tv_fat_val);
+        tvProtStatus      = view.findViewById(R.id.tv_protein_status);
+        tvCarbStatus      = view.findViewById(R.id.tv_carbs_status);
+        tvFatStatus       = view.findViewById(R.id.tv_fat_status);
+    }
+
+    private void initFirebase() {
         try {
             firebaseAuth = FirebaseAuth.getInstance();
             firestore    = FirebaseFirestore.getInstance();
@@ -95,68 +186,101 @@ public class DashboardFragment extends Fragment {
             firebaseAuth = null;
             firestore    = null;
         }
+    }
 
-        // ── Load user name ──────────────────────────────────────
-        loadUserName(view);
-
-        // ── Set up Today's Meals RecyclerView ───────────────────
-        rvTodayMeals = view.findViewById(R.id.rv_today_meals);
-        tvNoMeals    = view.findViewById(R.id.tv_no_meals);
-
-        todayMealList = new ArrayList<>();
-
-        mealAdapter = new MealAdapter(todayMealList,
-                new MealAdapter.OnMealClickListener() {
+    private void setupCarousel() {
+        homeMealAdapter = new HomeMealAdapter(mealCards,
+                new HomeMealAdapter.OnCardClickListener() {
             @Override
-            public void onMealClick(Meal meal) {
-                Intent intent = new Intent(getActivity(),
-                        MealDetailActivity.class);
-                intent.putExtra("food_name", meal.getFoodName());
-                intent.putExtra("grams",     meal.getGrams());
-                intent.putExtra("calories",  meal.getCalories());
-                intent.putExtra("protein",   meal.getProtein());
-                intent.putExtra("carbs",     meal.getCarbs());
-                intent.putExtra("fat",       meal.getFat());
-                intent.putExtra("timestamp", meal.getTimestamp() != null
-                        ? meal.getTimestamp().getTime() : 0L);
-                startActivity(intent);
+            public void onCardClick(HomeMealCard card) {
+                if (getActivity() == null) return;
+                if (card.latestMeal != null) {
+                    startActivity(MealParseHelper.buildDetailIntent(
+                            getActivity(), card.latestMeal));
+                } else {
+                    startActivity(new Intent(getActivity(), CaptureActivity.class));
+                }
             }
         });
 
-        rvTodayMeals.setLayoutManager(
-                new LinearLayoutManager(getActivity()));
-        rvTodayMeals.setAdapter(mealAdapter);
+        rvTodayMeals.setLayoutManager(new LinearLayoutManager(
+                getActivity(), LinearLayoutManager.HORIZONTAL, false));
+        rvTodayMeals.setAdapter(homeMealAdapter);
+    }
 
-        // ── Settings button ─────────────────────────────────────
+    private void setupWeekSelector() {
+        if (selectedDayIndex >= 0 && selectedDayIndex < weekSelector.getDayCount()) {
+            weekSelector.setSelectedIndex(selectedDayIndex);
+        } else {
+            selectedDayIndex = weekSelector.selectToday();
+        }
+        weekSelector.setOnDaySelectedListener(new WeekSelector.OnDaySelectedListener() {
+            @Override
+            public void onDaySelected(int index, String label, int dayNumber) {
+                selectedDayIndex = index;
+                displaySelectedDay(true);
+            }
+        });
+    }
+
+    private void setupClicks(View view) {
+        // Glass search bar → opens manual food search in ResultActivity
+        View searchBar = view.findViewById(R.id.search_bar);
+        if (searchBar != null) {
+            searchBar.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (getActivity() == null) return;
+                    Intent intent = new Intent(getActivity(), ResultActivity.class);
+                    intent.putExtra("open_search", true);
+                    startActivity(intent);
+                }
+            });
+        }
+
+        // "See all" → History tab
+        View tvSeeAll = view.findViewById(R.id.tv_see_all);
+        if (tvSeeAll != null) {
+            tvSeeAll.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).openTab(1);
+                    }
+                }
+            });
+        }
+
+        // Settings button → Profile tab (or SetTargetsActivity fallback)
         View btnSettings = view.findViewById(R.id.btn_settings);
         if (btnSettings != null) {
             btnSettings.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    // Could open profile or settings — for now just toast
-                    Toast.makeText(getActivity(), "Settings",
-                            Toast.LENGTH_SHORT).show();
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).openTab(3);
+                    } else if (getActivity() != null) {
+                        startActivity(new Intent(getActivity(), SetTargetsActivity.class));
+                    }
                 }
             });
         }
 
-        // ── Load data ───────────────────────────────────────────
-        loadTodaysMealsAndTargets(view);
-
-        return view;
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        View view = getView();
-        if (view != null) {
-            loadTodaysMealsAndTargets(view);
+        // Empty state card → CaptureActivity
+        if (tvNoMeals != null) {
+            tvNoMeals.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (getActivity() != null) {
+                        startActivity(new Intent(getActivity(), CaptureActivity.class));
+                    }
+                }
+            });
         }
     }
 
     // ────────────────────────────────────────────────────────────
-    //  Load user name from Firestore
+    //  Firestore data loading (unchanged schema & collections)
     // ────────────────────────────────────────────────────────────
 
     private void loadUserName(final View view) {
@@ -166,68 +290,49 @@ public class DashboardFragment extends Fragment {
 
         final TextView tvName = view.findViewById(R.id.tv_user_name);
 
-        // Try display name first
-        if (user.getDisplayName() != null
-                && !user.getDisplayName().isEmpty()) {
+        if (user.getDisplayName() != null && !user.getDisplayName().isEmpty()) {
             tvName.setText(user.getDisplayName());
             return;
         }
 
-        // Fall back to Firestore document
         firestore.collection("users").document(user.getUid()).get()
             .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
                 @Override
                 public void onSuccess(DocumentSnapshot doc) {
-                    if (doc.exists() && doc.getString("name") != null) {
+                    if (isAdded() && doc.exists() && doc.getString("name") != null) {
                         tvName.setText(doc.getString("name"));
                     }
                 }
             });
     }
 
-    // ────────────────────────────────────────────────────────────
-    //  Data loading
-    // ────────────────────────────────────────────────────────────
-
-    private void loadTodaysMealsAndTargets(final View view) {
-        if (firebaseAuth == null || firestore == null) {
-            showBars(view, 2000, 60, 250, 65);
-            showEmptyState();
+    private void loadWeekMealsAndTargets() {
+        if (firebaseAuth == null || firestore == null
+                || firebaseAuth.getCurrentUser() == null) {
+            updateWeekTotals();
+            displaySelectedDay(false);
             return;
         }
 
-        FirebaseUser user = firebaseAuth.getCurrentUser();
-        if (user == null) {
-            showBars(view, 2000, 60, 250, 65);
-            showEmptyState();
-            return;
-        }
+        String uid = firebaseAuth.getCurrentUser().getUid();
 
-        final String uid = user.getUid();
+        Calendar startCal = weekSelector.getWeekStartCalendar();
+        Date startOfWeek = startCal.getTime();
+        startCal.add(Calendar.DAY_OF_MONTH, weekSelector.getDayCount());
+        Date endOfWeek = startCal.getTime();
 
-        // Start and end of today
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        Date startOfToday = cal.getTime();
-
-        cal.add(Calendar.DAY_OF_MONTH, 1);
-        Date startOfTomorrow = cal.getTime();
+        final SimpleDateFormat keyFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 
         firestore.collection("users").document(uid).collection("meals")
-            .whereGreaterThanOrEqualTo("timestamp", startOfToday)
-            .whereLessThan("timestamp", startOfTomorrow)
+            .whereGreaterThanOrEqualTo("timestamp", startOfWeek)
+            .whereLessThan("timestamp", endOfWeek)
             .get()
             .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
                 @Override
                 public void onSuccess(QuerySnapshot snapshots) {
-                    eatenCal  = 0;
-                    eatenProt = 0;
-                    eatenCarb = 0;
-                    eatenFat  = 0;
-                    todayMealList.clear();
+                    if (!isAdded()) return;
+                    weekMap.clear();
+                    itemCountByMeal.clear();
 
                     for (QueryDocumentSnapshot doc : snapshots) {
                         Double c  = doc.getDouble("totalCalories");
@@ -235,82 +340,79 @@ public class DashboardFragment extends Fragment {
                         Double cb = doc.getDouble("totalCarbs");
                         Double f  = doc.getDouble("totalFat");
 
-                        if (c  != null) eatenCal  += (int) Math.round(c);
-                        if (p  != null) eatenProt += (int) Math.round(p);
-                        if (cb != null) eatenCarb += (int) Math.round(cb);
-                        if (f  != null) eatenFat  += (int) Math.round(f);
+                        com.google.firebase.Timestamp ts = doc.getTimestamp("timestamp");
+                        Date date = ts != null ? ts.toDate() : new Date();
+                        String dayKey = keyFmt.format(date);
 
-                        Meal meal = new Meal();
-
-                        @SuppressWarnings("unchecked")
-                        List<Map<String, Object>> items =
-                                (List<Map<String, Object>>) doc.get("items");
-                        if (items != null && !items.isEmpty()) {
-                            String firstName =
-                                    (String) items.get(0).get("name");
-                            if (firstName != null) {
-                                firstName = firstName.replace("_", " ");
-                            } else {
-                                firstName = "Unknown";
-                            }
-                            if (items.size() > 1) {
-                                meal.setFoodName(firstName
-                                        + " + " + (items.size() - 1)
-                                        + " more");
-                            } else {
-                                meal.setFoodName(firstName);
-                            }
-                        } else {
-                            meal.setFoodName("Unknown meal");
+                        DaySummary summary = weekMap.get(dayKey);
+                        if (summary == null) {
+                            summary = new DaySummary();
+                            weekMap.put(dayKey, summary);
                         }
 
-                        meal.setGrams(0);
-                        meal.setCalories(c  != null ? c  : 0);
-                        meal.setProtein(p   != null ? p  : 0);
-                        meal.setCarbs(cb    != null ? cb : 0);
-                        meal.setFat(f       != null ? f  : 0);
+                        if (c  != null) summary.cal  += (int) Math.round(c);
+                        if (p  != null) summary.prot += (int) Math.round(p);
+                        if (cb != null) summary.carb += (int) Math.round(cb);
+                        if (f  != null) summary.fat  += (int) Math.round(f);
 
-                        com.google.firebase.Timestamp ts =
-                                doc.getTimestamp("timestamp");
-                        if (ts != null) {
-                            meal.setTimestamp(ts.toDate());
-                        } else {
-                            meal.setTimestamp(new Date());
-                        }
-
-                        todayMealList.add(meal);
+                        Meal meal = MealParseHelper.parseMealDocument(doc);
+                        itemCountByMeal.put(meal, meal.getItemCount());
+                        summary.meals.add(meal);
                     }
 
-                    if (todayMealList.isEmpty()) {
-                        showEmptyState();
-                    } else {
-                        tvNoMeals.setVisibility(View.GONE);
-                        rvTodayMeals.setVisibility(View.VISIBLE);
-                    }
-                    mealAdapter.notifyDataSetChanged();
-
-                    loadTargetsAndDisplay(view);
+                    updateWeekTotals();
+                    loadTargetsAndDisplay();
                 }
             })
             .addOnFailureListener(new OnFailureListener() {
                 @Override
                 public void onFailure(@NonNull Exception e) {
-                    Log.e(TAG, "Failed to query meals", e);
-                    if (getActivity() != null) {
-                        Toast.makeText(getActivity(),
-                                "Could not load meals",
+                    Log.e(TAG, "Failed to query week meals", e);
+                    if (isAdded() && getActivity() != null) {
+                        Toast.makeText(getActivity(), "Could not load meals",
                                 Toast.LENGTH_SHORT).show();
                     }
-                    showBars(view, 2000, 60, 250, 65);
-                    showEmptyState();
+                    displaySelectedDay(false);
                 }
             });
     }
 
-    private void loadTargetsAndDisplay(final View view) {
-        FirebaseUser user = firebaseAuth.getCurrentUser();
+    private Meal parseMealDocument(QueryDocumentSnapshot doc, Date date,
+                                   Double c, Double p, Double cb, Double f) {
+        Meal meal = new Meal();
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> items =
+                (List<Map<String, Object>>) doc.get("items");
+
+        int count = 1;
+        if (items != null && !items.isEmpty()) {
+            count = items.size();
+            String firstName = (String) items.get(0).get("name");
+            firstName = firstName != null ? firstName.replace("_", " ") : "Unknown";
+            if (items.size() > 1) {
+                meal.setFoodName(firstName + " + " + (items.size() - 1) + " more");
+            } else {
+                meal.setFoodName(firstName);
+            }
+        } else {
+            meal.setFoodName("Unknown meal");
+        }
+
+        meal.setGrams(0);
+        meal.setCalories(c  != null ? c  : 0);
+        meal.setProtein(p   != null ? p  : 0);
+        meal.setCarbs(cb    != null ? cb : 0);
+        meal.setFat(f       != null ? f  : 0);
+        meal.setTimestamp(date);
+
+        itemCountByMeal.put(meal, count);
+        return meal;
+    }
+
+    private void loadTargetsAndDisplay() {
+        FirebaseUser user = firebaseAuth != null ? firebaseAuth.getCurrentUser() : null;
         if (user == null) {
-            showBars(view, 2000, 60, 250, 65);
+            displaySelectedDay(true);
             return;
         }
 
@@ -318,10 +420,11 @@ public class DashboardFragment extends Fragment {
             .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
                 @Override
                 public void onSuccess(DocumentSnapshot doc) {
-                    int targetCal  = 2000;
-                    int targetProt = 60;
-                    int targetCarb = 250;
-                    int targetFat  = 65;
+                    if (!isAdded()) return;
+                    targetCal  = 2000;
+                    targetProt = 60;
+                    targetCarb = 250;
+                    targetFat  = 65;
 
                     if (doc.exists()) {
                         if (doc.getLong("calorieTarget") != null)
@@ -334,96 +437,226 @@ public class DashboardFragment extends Fragment {
                             targetFat = doc.getLong("fatTarget").intValue();
                     }
 
-                    showBars(view, targetCal, targetProt, targetCarb, targetFat);
+                    displaySelectedDay(true);
 
-                    if (getActivity() != null) {
-                        String todayStr = new SimpleDateFormat(
-                                "yyyy-MM-dd", Locale.getDefault())
-                                .format(new Date());
-                        NotificationHelper.checkAndNotify(
-                                getActivity(),
-                                eatenCal, eatenProt, eatenCarb, eatenFat,
-                                targetCal, targetProt, targetCarb, targetFat,
-                                todayStr);
+                    // Fire limit alerts strictly for today's totals
+                    int todayIdx = weekSelector.getTodayIndex();
+                    if (getActivity() != null && todayIdx >= 0) {
+                        DaySummary today = weekMap.get(weekSelector.getDateKey(todayIdx));
+                        if (today != null) {
+                            String todayStr = weekSelector.getDateKey(todayIdx);
+                            NotificationHelper.checkAndNotify(
+                                    getActivity(),
+                                    today.cal, today.prot, today.carb, today.fat,
+                                    targetCal, targetProt, targetCarb, targetFat,
+                                    todayStr);
+                        }
                     }
                 }
             })
             .addOnFailureListener(new OnFailureListener() {
                 @Override
                 public void onFailure(@NonNull Exception e) {
-                    if (getActivity() != null) {
-                        Toast.makeText(getActivity(),
-                                "Could not load targets",
-                                Toast.LENGTH_SHORT).show();
+                    if (isAdded()) {
+                        displaySelectedDay(true);
                     }
-                    showBars(view, 2000, 60, 250, 65);
                 }
             });
     }
 
     // ────────────────────────────────────────────────────────────
-    //  UI helpers
+    //  UI Updates & Animations
     // ────────────────────────────────────────────────────────────
 
-    /**
-     * Updates the calorie headline and three slim progress bars.
-     */
-    private void showBars(View view, int targetCal, int targetProt,
-                          int targetCarb, int targetFat) {
-
-        // Calorie headline (large text)
-        TextView tvCalHeadline = view.findViewById(R.id.tv_cal_headline);
-        if (tvCalHeadline != null) {
-            tvCalHeadline.setText(String.format(Locale.getDefault(),
-                    "%d / %d kcal", eatenCal, targetCal));
-        }
-
-        // Protein
-        ProgressBar progProt = view.findViewById(R.id.progress_protein);
-        TextView tvProtVal   = view.findViewById(R.id.tv_protein_val);
-        if (progProt != null) {
-            progProt.setProgress(percent(eatenProt, targetProt));
-        }
-        if (tvProtVal != null) {
-            tvProtVal.setText(String.format(Locale.getDefault(),
-                    "%d / %d g", eatenProt, targetProt));
-        }
-
-        // Carbs
-        ProgressBar progCarb = view.findViewById(R.id.progress_carbs);
-        TextView tvCarbVal   = view.findViewById(R.id.tv_carbs_val);
-        if (progCarb != null) {
-            progCarb.setProgress(percent(eatenCarb, targetCarb));
-        }
-        if (tvCarbVal != null) {
-            tvCarbVal.setText(String.format(Locale.getDefault(),
-                    "%d / %d g", eatenCarb, targetCarb));
-        }
-
-        // Fat
-        ProgressBar progFat = view.findViewById(R.id.progress_fat);
-        TextView tvFatVal   = view.findViewById(R.id.tv_fat_val);
-        if (progFat != null) {
-            progFat.setProgress(percent(eatenFat, targetFat));
-        }
-        if (tvFatVal != null) {
-            tvFatVal.setText(String.format(Locale.getDefault(),
-                    "%d / %d g", eatenFat, targetFat));
+    private void updateWeekTotals() {
+        for (int i = 0; i < weekSelector.getDayCount(); i++) {
+            DaySummary s = weekMap.get(weekSelector.getDateKey(i));
+            weekSelector.setDailyTotal(i, s != null ? s.cal : 0);
         }
     }
 
-    private void showEmptyState() {
-        if (tvNoMeals != null) {
-            tvNoMeals.setVisibility(View.VISIBLE);
-        }
-        if (rvTodayMeals != null) {
+    private void displaySelectedDay(boolean animate) {
+        if (!isAdded() || getContext() == null) return;
+
+        String dayKey = weekSelector.getDateKey(selectedDayIndex);
+        DaySummary summary = weekMap.get(dayKey);
+        if (summary == null) summary = new DaySummary();
+
+        boolean isToday = (selectedDayIndex == weekSelector.getTodayIndex());
+        tvProgressSection.setText(isToday
+                ? "TODAY'S PROGRESS"
+                : weekSelector.getReadableDate(selectedDayIndex).toUpperCase(Locale.US));
+
+        updateMealCarousel(summary);
+        animateProgressValues(summary, animate);
+    }
+
+    private void updateMealCarousel(DaySummary summary) {
+        if (summary.meals.isEmpty()) {
             rvTodayMeals.setVisibility(View.GONE);
+            tvNoMeals.setVisibility(View.VISIBLE);
+            if (AnimHelper.areAnimationsEnabled(getContext())) {
+                tvNoMeals.setAlpha(0f);
+                tvNoMeals.setTranslationY(24f);
+                tvNoMeals.animate().alpha(1f).translationY(0f).setDuration(300L).start();
+            } else {
+                tvNoMeals.setAlpha(1f);
+                tvNoMeals.setTranslationY(0f);
+            }
+            return;
+        }
+
+        tvNoMeals.setVisibility(View.GONE);
+        rvTodayMeals.setVisibility(View.VISIBLE);
+
+        // Group day's meals into Breakfast, Lunch, Dinner, Snacks
+        String[] titles = { "Breakfast", "Lunch", "Dinner", "Snacks" };
+        int[] colors = {
+                ContextCompat.getColor(requireContext(), R.color.ds_accent_start),
+                ContextCompat.getColor(requireContext(), R.color.ds_success),
+                ContextCompat.getColor(requireContext(), R.color.ds_warning),
+                0xFF9B59FF
+        };
+
+        int[] calSum      = new int[4];
+        int[] countSum    = new int[4];
+        Meal[] latestMeal = new Meal[4];
+
+        Calendar cal = Calendar.getInstance();
+        SimpleDateFormat timeFmt = new SimpleDateFormat("h:mm a", Locale.getDefault());
+
+        for (Meal meal : summary.meals) {
+            cal.setTime(meal.getTimestamp() != null ? meal.getTimestamp() : new Date());
+            int hour = cal.get(Calendar.HOUR_OF_DAY);
+            int slot;
+            if (hour >= 5 && hour < 11)       slot = 0; // Breakfast
+            else if (hour >= 11 && hour < 16) slot = 1; // Lunch
+            else if (hour >= 16 && hour < 19) slot = 3; // Snacks
+            else                              slot = 2; // Dinner
+
+            calSum[slot] += (int) Math.round(meal.getCalories());
+            Integer itemsInMeal = itemCountByMeal.get(meal);
+            countSum[slot] += itemsInMeal != null ? itemsInMeal : 1;
+
+            if (latestMeal[slot] == null || (meal.getTimestamp() != null
+                    && latestMeal[slot].getTimestamp() != null
+                    && meal.getTimestamp().after(latestMeal[slot].getTimestamp()))) {
+                latestMeal[slot] = meal;
+            }
+        }
+
+        mealCards.clear();
+        for (int i = 0; i < 4; i++) {
+            String timeLabel = latestMeal[i] != null && latestMeal[i].getTimestamp() != null
+                    ? timeFmt.format(latestMeal[i].getTimestamp())
+                    : "Not logged";
+            mealCards.add(new HomeMealCard(
+                    titles[i], colors[i], calSum[i], countSum[i], timeLabel, latestMeal[i]));
+        }
+
+        homeMealAdapter.triggerEntranceAnimation();
+        homeMealAdapter.notifyDataSetChanged();
+    }
+
+    private void animateProgressValues(final DaySummary target, boolean animate) {
+        final int fromCal  = displayedCal;
+        final int fromProt = displayedProt;
+        final int fromCarb = displayedCarb;
+        final int fromFat  = displayedFat;
+
+        displayedCal  = target.cal;
+        displayedProt = target.prot;
+        displayedCarb = target.carb;
+        displayedFat  = target.fat;
+
+        // Apply near-limit / exceeded threshold tinting right away
+        applyStatusAndTint(null, tvCalStatus, target.cal, targetCal,
+                ContextCompat.getColor(requireContext(), R.color.ds_accent_start));
+        applyStatusAndTint(progProt, tvProtStatus, target.prot, targetProt,
+                ContextCompat.getColor(requireContext(), R.color.progress_protein));
+        applyStatusAndTint(progCarb, tvCarbStatus, target.carb, targetCarb,
+                ContextCompat.getColor(requireContext(), R.color.progress_carbs));
+        applyStatusAndTint(progFat, tvFatStatus, target.fat, targetFat,
+                ContextCompat.getColor(requireContext(), R.color.progress_fat));
+
+        if (!animate || !AnimHelper.areAnimationsEnabled(getContext())) {
+            renderNumbers(target.cal, target.prot, target.carb, target.fat);
+            return;
+        }
+
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(450L);
+        animator.setInterpolator(new DecelerateInterpolator());
+        animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator anim) {
+                if (!isAdded()) return;
+                float t = (float) anim.getAnimatedValue();
+                int curCal  = Math.round(fromCal  + (target.cal  - fromCal)  * t);
+                int curProt = Math.round(fromProt + (target.prot - fromProt) * t);
+                int curCarb = Math.round(fromCarb + (target.carb - fromCarb) * t);
+                int curFat  = Math.round(fromFat  + (target.fat  - fromFat)  * t);
+                renderNumbers(curCal, curProt, curCarb, curFat);
+            }
+        });
+        animator.start();
+    }
+
+    private void renderNumbers(int cal, int prot, int carb, int fat) {
+        tvCalHeadline.setText(String.format(Locale.getDefault(),
+                "%,d of %,d kcal", cal, targetCal));
+
+        int diff = targetCal - cal;
+        if (diff >= 0) {
+            tvCalSubtitle.setText(String.format(Locale.getDefault(),
+                    "%,d kcal remaining", diff));
+        } else {
+            tvCalSubtitle.setText(String.format(Locale.getDefault(),
+                    "%,d kcal over daily target", Math.abs(diff)));
+        }
+
+        progProt.setProgress(percent(prot, targetProt));
+        tvProtVal.setText(String.format(Locale.getDefault(), "%d / %d g", prot, targetProt));
+
+        progCarb.setProgress(percent(carb, targetCarb));
+        tvCarbVal.setText(String.format(Locale.getDefault(), "%d / %d g", carb, targetCarb));
+
+        progFat.setProgress(percent(fat, targetFat));
+        tvFatVal.setText(String.format(Locale.getDefault(), "%d / %d g", fat, targetFat));
+    }
+
+    /**
+     * Tints bar warning orange at NotificationHelper.WARNING_THRESHOLD_PERCENT,
+     * and danger red with label when >= 100%.
+     */
+    private void applyStatusAndTint(@Nullable ProgressBar bar, TextView statusLabel,
+                                    int eaten, int target, int normalColor) {
+        if (getContext() == null) return;
+
+        double pct = target > 0 ? (eaten * 100.0) / target : 0;
+        int color = normalColor;
+
+        if (pct >= 100.0) {
+            color = ContextCompat.getColor(requireContext(), R.color.ds_danger);
+            statusLabel.setText("Exceeded");
+            statusLabel.setTextColor(color);
+            statusLabel.setVisibility(View.VISIBLE);
+        } else if (pct >= NotificationHelper.WARNING_THRESHOLD_PERCENT) {
+            color = ContextCompat.getColor(requireContext(), R.color.ds_warning);
+            statusLabel.setText("Near limit");
+            statusLabel.setTextColor(color);
+            statusLabel.setVisibility(View.VISIBLE);
+        } else {
+            statusLabel.setVisibility(View.GONE);
+        }
+
+        if (bar != null) {
+            bar.setProgressTintList(ColorStateList.valueOf(color));
         }
     }
 
     private int percent(int eaten, int target) {
         if (target <= 0) return 0;
-        int pct = (int) ((eaten / (float) target) * 100);
-        return Math.min(pct, 100);
+        return Math.min((int) ((eaten / (float) target) * 100f), 100);
     }
 }

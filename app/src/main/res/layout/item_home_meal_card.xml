@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Horizontal meal category card (Breakfast, Lunch, Dinner, Snacks) -->
+<com.example.foodvison.designsystem.SoftCard
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/card_meal_slot"
+    android:layout_width="224dp"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="12dp"
+    app:ds_showAccentBar="true"
+    app:ds_showMenuIcon="true"
+    app:ds_accentBarColor="@color/ds_accent_start">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp">
+
+        <!-- Slot title (Breakfast, Lunch, Dinner, Snacks) -->
+        <TextView
+            android:id="@+id/tv_meal_slot"
+            style="@style/DS.Text.CardTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Breakfast" />
+
+        <!-- Calories -->
+        <TextView
+            android:id="@+id/tv_meal_kcal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/plus_jakarta_sans_bold"
+            android:text="420 kcal"
+            android:textColor="@color/ds_text_primary"
+            android:textSize="20sp" />
+
+        <!-- Item count & time -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_meal_items_count"
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2 items" />
+
+            <TextView
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="  •  " />
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/ic_clock_ds"
+                app:tint="@color/ds_text_secondary"
+                android:contentDescription="Time" />
+
+            <TextView
+                android:id="@+id/tv_meal_time"
+                style="@style/DS.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="8:30 AM" />
+        </LinearLayout>
+
+        <!-- Overlapping food thumbnails row -->
+        <com.example.foodvison.designsystem.AvatarStack
+            android:id="@+id/avatar_stack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:ds_avatarSize="26dp"
+            app:ds_overlapOffset="8dp"
+            app:ds_maxAvatars="4" />
+
+    </LinearLayout>
+
+</com.example.foodvison.designsystem.SoftCard>
